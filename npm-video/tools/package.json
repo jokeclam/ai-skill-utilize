@@ -1,0 +1,1 @@
+{"name":"video-tools","version":"1.0.0","private":true,"dependencies":{"@electron/asar":"^4.3.4","@ffmpeg-installer/ffmpeg":"^1.1.0","@ffprobe-installer/ffprobe":"^2.1.2"}}

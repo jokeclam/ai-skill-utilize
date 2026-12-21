@@ -1,0 +1,2123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="一份可交互的 AI Agent Skill 入门与实战手册：认识 Skill、三层渐进披露、快速上手、交互式 SKILL.md 装配器、进阶用法，以及如何与 AI 协作共创。">
+<title>Skill 技能手册 · 把方法装进 AI 的下一轮对话</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314171a'/%3E%3Ctext x='10' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%23d8ff4f'%3ES/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============ Tokens ============ */
+:root{
+  --paper:#f4efe4;
+  --paper-2:#ece4d4;
+  --white:#fffdf8;
+  --ink:#14171a;
+  --ink-2:#1f2529;
+  --muted:#615e55;
+  --line:rgba(20,23,26,.16);
+  --line-strong:rgba(20,23,26,.52);
+  --lime:#d8ff4f;
+  --orange:#ff7043;
+  --blue:#2f5bff;
+  --sky:#cfe3ff;
+  --rose:#ffd7c4;
+  --sans:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Segoe UI",sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --mono:"Cascadia Code","Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --page:1200px;
+  --shadow:5px 6px 0 var(--ink);
+  --radius:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+::selection{background:var(--lime);color:var(--ink)}
+a{color:inherit}
+button,input{font:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p,ul,ol,pre,figure{margin-top:0}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+[hidden]{display:none !important}
+.sr-only{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{position:fixed;top:-80px;left:16px;z-index:999;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;text-decoration:none;font-size:14px;transition:top .2s}
+.skip-link:focus{top:12px}
+section[id],footer{scroll-margin-top:88px}
+
+/* ============ Reading progress + header ============ */
+.progress{position:fixed;top:0;left:0;z-index:300;width:100%;height:3px;background:transparent;pointer-events:none}
+#progressBar{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--orange),#ffc14d);transition:width .08s linear}
+.site-header{
+  position:fixed;z-index:120;top:0;left:0;width:100%;height:72px;
+  display:flex;align-items:center;gap:22px;
+  padding:0 max(24px,calc((100vw - var(--page)) / 2));
+  background:rgba(244,239,228,.9);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);
+  backdrop-filter:blur(16px) saturate(1.2);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none;min-width:0}
+.brand-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:9px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:16px;font-weight:700;letter-spacing:-.06em;flex:none}
+.brand-mark span{color:var(--lime)}
+.brand-name{display:flex;flex-direction:column;line-height:1.15;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.09em;white-space:nowrap}
+.brand-name small{display:block;font-family:var(--sans);font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.03em;margin-top:3px}
+.main-nav{display:flex;align-items:center;gap:3px;margin-left:auto}
+.main-nav a{position:relative;text-decoration:none;font-size:13px;color:var(--muted);padding:8px 11px;border-radius:999px;transition:color .2s,background .2s;white-space:nowrap}
+.main-nav a:hover{color:var(--ink);background:rgba(20,23,26,.05)}
+.main-nav a[aria-current="location"]{color:var(--ink);font-weight:700}
+.main-nav a[aria-current="location"]::after{content:"";position:absolute;left:50%;bottom:1px;width:4px;height:4px;border-radius:50%;background:var(--orange);transform:translateX(-50%)}
+.version-chip{font-family:var(--mono);font-size:10px;letter-spacing:.07em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap}
+.menu-btn{display:none;margin-left:auto;align-items:center;gap:8px;border:1px solid var(--line-strong);background:transparent;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4}
+.menu-btn svg{transition:transform .2s}
+.menu-btn[aria-expanded="true"] svg{transform:rotate(45deg)}
+.mobile-nav{position:fixed;z-index:115;top:72px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 24px 22px;box-shadow:0 24px 42px rgba(20,23,26,.14);max-height:calc(100vh - 72px);overflow:auto}
+.mobile-nav a{display:flex;align-items:center;justify-content:space-between;padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line);font-size:17px;font-weight:600}
+.mobile-nav a span{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em;font-weight:400}
+
+/* ============ Shared buttons, reveal ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 21px;border:1.5px solid var(--ink);border-radius:999px;
+  font-family:var(--sans);font-size:14px;font-weight:700;line-height:1.2;
+  text-decoration:none;color:var(--ink);background:transparent;
+  transition:transform .18s,box-shadow .18s,background .18s,color .18s,border-color .18s;
+}
+.btn:hover{transform:translate(-2px,-2px)}
+.btn:active{transform:translate(1px,1px)}
+.btn-dark{background:var(--ink);color:var(--paper);box-shadow:4px 4px 0 var(--lime)}
+.btn-dark:hover{box-shadow:6px 6px 0 var(--lime)}
+.btn-ghost{background:rgba(255,253,248,.45);border-color:var(--line-strong)}
+.btn-ghost:hover{background:var(--white);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn-lime{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.btn-lime:hover{box-shadow:3px 3px 0 rgba(216,255,79,.28)}
+.btn-outline-light{background:transparent;color:var(--paper);border-color:rgba(244,239,228,.38)}
+.btn-outline-light:hover{background:rgba(244,239,228,.09);border-color:var(--paper);box-shadow:3px 3px 0 rgba(244,239,228,.16)}
+.btn-sm{padding:10px 16px;font-size:12.5px;gap:7px}
+.btn .btn-arrow{font-family:var(--mono);font-size:15px;line-height:1}
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.65,.2,1)}
+.js .reveal.is-visible{opacity:1;transform:none}
+
+/* ============ Hero ============ */
+.hero{position:relative;isolation:isolate;max-width:var(--page);margin:0 auto;padding:152px 24px 86px;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:44px;align-items:center}
+.hero::before{
+  content:"";position:absolute;z-index:-1;inset:72px calc(50% - 50vw) 0;
+  background-color:#f2ecde;
+  background-image:radial-gradient(rgba(20,23,26,.14) .8px,transparent .9px);
+  background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 13%,#000 72%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 13%,#000 72%,transparent 100%);
+}
+.hero-copy{position:relative;z-index:2;min-width:0}
+.eyebrow{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.eyebrow-dot{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(255,112,67,.16);flex:none}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(3.2rem,7vw,6.3rem);line-height:1.02;letter-spacing:-.055em;margin:24px 0 28px;padding-bottom:.05em}
+.hl{position:relative;display:inline-block;z-index:0;white-space:nowrap}
+.hl::after{content:"";position:absolute;z-index:-1;left:-.04em;right:-.06em;bottom:.06em;height:.28em;border-radius:4px;background:var(--lime);transform:rotate(-1.6deg)}
+.hero-lead{max-width:590px;font-size:clamp(1.02rem,1.45vw,1.17rem);line-height:1.85;color:var(--muted);margin:0 0 32px}
+.hero-lead strong{color:var(--ink);font-weight:700;box-shadow:inset 0 -.5em 0 rgba(216,255,79,.45)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;margin:38px 0 0;padding:18px 0 0;border-top:1px solid var(--line);max-width:560px}
+.hero-meta li{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}
+.hero-meta b{font-family:var(--serif);font-size:24px;line-height:1;color:var(--ink);font-weight:700}
+
+.hero-visual{position:relative;min-width:0;padding-top:12px}
+.stamp{position:absolute;z-index:6;top:-8px;right:-2px;width:112px;height:112px;border-radius:50%;border:1.5px solid var(--ink);background:var(--lime);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--mono);font-size:7.5px;letter-spacing:.13em;line-height:1.3;transform:rotate(9deg);box-shadow:3px 4px 0 var(--ink);color:var(--ink)}
+.stamp b{font-family:var(--serif);font-size:17px;letter-spacing:0;line-height:1.15;margin:4px 0}
+.hero-stack{display:flex;flex-direction:column;align-items:stretch;padding-top:16px}
+.hero-card{border:1.5px solid var(--ink);border-radius:15px;padding:17px 20px;line-height:1.5}
+.card-top{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding-bottom:9px;margin-bottom:10px;border-bottom:1px solid currentColor;opacity:.72}
+.hc-catalog{width:90%;align-self:flex-start;background:var(--white);transform:rotate(-1.4deg);box-shadow:var(--shadow);z-index:1}
+.catalog-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:7px 8px;margin:0 -8px;border-radius:7px;font-family:var(--mono);font-size:10.5px}
+.catalog-row code{font-family:var(--mono);font-weight:700;color:var(--ink)}
+.catalog-row .cat-desc{font-family:var(--sans);font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catalog-row .hit{font-family:var(--sans);font-size:9px;line-height:1.55;background:var(--ink);color:var(--lime);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.catalog-row.is-hit{background:#eef4d5}
+.card-note{margin:10px 0 0;font-size:10.5px;line-height:1.6;color:var(--muted)}
+.flow-label{display:flex;align-items:center;gap:10px;width:78%;margin:10px 0 10px 4%;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;z-index:2}
+.flow-label::before,.flow-label::after{content:"";height:1px;background:currentColor;opacity:.35;flex:1}
+.hc-body{width:84%;align-self:flex-end;background:#161a1e;color:var(--paper);box-shadow:5px 6px 0 var(--lime);transform:rotate(1.2deg);z-index:2}
+.hc-body .card-top{border-color:rgba(244,239,228,.4);opacity:1;color:#cbc6b8}
+.hc-body .card-top span:last-child{color:var(--lime)}
+.mini-steps{list-style:none;margin:0;padding:0;display:grid;gap:5px;counter-reset:s;font-size:11.5px;line-height:1.55}
+.mini-steps li{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-bottom:1px solid rgba(244,239,228,.09)}
+.mini-steps li:last-child{border-bottom:0}
+.mini-steps li::before{counter-increment:s;content:"0" counter(s);font-family:var(--mono);font-size:9px;color:var(--lime);flex:none}
+.hc-resources{width:68%;align-self:flex-start;margin:14px 0 0 6%;background:var(--lime);color:var(--ink);transform:rotate(-1deg);box-shadow:4px 5px 0 var(--ink);z-index:3;padding:14px 18px}
+.hc-resources .card-top{opacity:.8;margin-bottom:6px;padding-bottom:7px}
+.res-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(20,23,26,.18);font-size:10.5px}
+.res-row:last-child{border-bottom:0}
+.res-row code{font-family:var(--mono);font-weight:700;font-size:10.5px}
+.res-row span{color:rgba(20,23,26,.7)}
+
+/* ============ Ticker ============ */
+.ticker{background:var(--ink);color:var(--paper);overflow:hidden;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.ticker-track{display:flex;width:max-content;padding:13px 0;animation:tick 48s linear infinite;will-change:transform}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-group{display:flex;align-items:center;gap:34px;padding-right:34px}
+.tick{display:flex;align-items:center;gap:34px;white-space:nowrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em}
+.tick::after{content:"✳";color:var(--lime);font-size:15px;letter-spacing:0}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ============ Section frame ============ */
+.section{padding:110px 24px;position:relative}
+.container{max-width:var(--page);margin:0 auto}
+.section-head{display:grid;grid-template-columns:190px minmax(0,1fr);gap:44px;align-items:start;margin-bottom:52px}
+.section-index{font-family:var(--mono);padding-top:9px}
+.section-index .idx-no{display:block;font-family:var(--serif);font-weight:400;font-size:62px;line-height:.85;letter-spacing:-.05em;color:var(--ink)}
+.section-index .idx-label{display:block;margin-top:16px;padding-top:10px;border-top:1px solid currentColor;font-size:9.5px;letter-spacing:.13em;color:var(--muted);text-transform:uppercase}
+.section h2.title{font-family:var(--serif);font-weight:700;font-size:clamp(2.45rem,4.7vw,4.35rem);line-height:1.12;letter-spacing:-.045em;margin:0 0 22px}
+.section-intro{max-width:690px;margin:0;font-size:17px;line-height:1.85;color:var(--muted)}
+.section-dark{background:var(--ink);color:var(--paper);border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.section-dark .section-index .idx-no{color:var(--paper)}
+.section-dark .section-index .idx-label{color:#a6a498}
+.section-dark .section-intro{color:#b7b5a9}
+
+/* ============ 01 · What is a skill ============ */
+.thesis{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:30px 60px;align-items:end;padding-bottom:46px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.thesis-main{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,3.4vw,3.35rem);line-height:1.35;letter-spacing:-.035em;margin:0}
+.thesis-main span{padding:0 .1em;background:linear-gradient(transparent 58%,var(--lime) 58%,var(--lime) 92%,transparent 92%)}
+.thesis-side{margin:0;padding-left:24px;border-left:1px solid var(--line-strong);font-size:15.5px;line-height:1.85;color:var(--muted)}
+.concept-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.concept-card{position:relative;display:flex;flex-direction:column;min-height:276px;padding:27px 28px 24px;border:1.5px solid var(--ink);border-radius:18px;background:var(--white);transition:transform .25s ease,box-shadow .25s ease}
+.concept-card:hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(20,23,26,.12)}
+.concept-tag{display:inline-flex;align-self:flex-start;align-items:center;margin-bottom:24px;padding:5px 9px;border:1px solid currentColor;border-radius:6px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em}
+.concept-card h3{font-family:var(--serif);font-weight:700;font-size:clamp(1.5rem,2.2vw,1.9rem);line-height:1.3;letter-spacing:-.025em;margin:0 0 12px}
+.concept-card p{margin:0;font-size:14.5px;line-height:1.8;color:var(--muted)}
+.concept-card .big-word{margin-top:auto;padding-top:22px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;opacity:.58}
+.concept-card.is-lime{background:var(--lime)}
+.concept-card.is-lime .concept-tag{background:var(--ink);color:var(--lime);border-color:var(--ink)}
+.concept-card.is-dark{background:#161a1e;color:var(--paper);box-shadow:4px 5px 0 var(--lime)}
+.concept-card.is-dark .concept-tag{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.concept-card.is-dark p{color:#b9b7ab}
+.concept-card.is-blue{background:var(--sky)}
+.concept-card.is-blue .concept-tag{background:var(--blue);border-color:var(--blue);color:var(--white)}
+.fit-wrap{margin-top:42px;padding-top:26px;border-top:1px solid var(--line)}
+.fit-title{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:baseline;margin:0 0 14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.fit-title strong{font-family:var(--sans);font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.fit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fit-item{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 10px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.34)}
+.fit-item .when{flex-basis:100%;font-size:12px;color:var(--muted);margin-bottom:2px}
+.fit-item strong{padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:11px}
+.fit-item .what{font-size:13px;line-height:1.6}
+
+/* ============ 02 · Progressive disclosure ============ */
+.layers{padding-top:110px;padding-bottom:110px}
+.layer-layout{display:grid;grid-template-columns:284px minmax(0,1fr);gap:26px;align-items:stretch}
+.layer-tabs{display:flex;flex-direction:column;gap:10px}
+.layer-tab{appearance:none;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:14px;padding:18px 16px;text-align:left;color:#d8d3c6;background:transparent;border:1px solid rgba(244,239,228,.22);border-radius:14px;transition:background .25s,color .25s,transform .25s,border-color .25s,box-shadow .25s}
+.layer-tab:hover{background:rgba(244,239,228,.06)}
+.layer-tab[aria-selected="true"]{background:var(--lime);color:var(--ink);border-color:var(--lime);transform:translateX(8px);box-shadow:4px 4px 0 rgba(244,239,228,.2)}
+.layer-tab .num{font-family:var(--mono);font-size:10px;font-weight:700;margin-top:3px;opacity:.62}
+.layer-tab strong{display:block;font-size:17px;line-height:1.3;margin-bottom:4px}
+.layer-tab small{display:block;font-size:12px;line-height:1.55;opacity:.74}
+.layer-tab .go{font-family:var(--mono);font-size:16px;opacity:.6;align-self:center}
+.layer-stage{position:relative;overflow:hidden;min-height:430px;padding:clamp(24px,3.5vw,44px);border:1px solid rgba(244,239,228,.16);border-radius:20px;background:#1e2327}
+.layer-stage::before{content:"";position:absolute;right:-130px;top:-160px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(216,255,79,.17),transparent 68%);pointer-events:none}
+.layer-panel{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:center;min-height:342px}
+.layer-pill{display:inline-flex;align-items:center;gap:8px;margin-bottom:18px;padding:6px 10px;border:1px solid rgba(216,255,79,.4);border-radius:999px;background:rgba(216,255,79,.07);font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+.layer-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.layer-panel h3{font-family:var(--serif);font-size:clamp(1.9rem,2.6vw,2.6rem);font-weight:700;line-height:1.22;letter-spacing:-.03em;margin:0 0 14px}
+.layer-panel p{max-width:520px;margin:0 0 18px;font-size:15px;line-height:1.85;color:#bbb8ac}
+.layer-points{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.layer-points li{position:relative;padding-left:18px;font-size:13px;line-height:1.65;color:#d9d5c9}
+.layer-points li::before{content:"";position:absolute;left:0;top:.7em;width:7px;height:1px;background:var(--lime)}
+.context-card{overflow:hidden;background:#111518;border:1px solid rgba(244,239,228,.14);border-radius:14px;box-shadow:5px 6px 0 rgba(0,0,0,.26)}
+.context-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(244,239,228,.12);font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9da09f}
+.lights{display:flex;gap:4px;flex:none}
+.lights i{width:6px;height:6px;border-radius:50%;background:#ff7351}
+.lights i:nth-child(2){background:#ffc95b}
+.lights i:nth-child(3){background:#b6de5c}
+.context-code{margin:0;padding:16px 16px 18px;font-family:var(--mono);font-size:10.5px;line-height:1.8;color:#e7e2d7;white-space:pre-wrap;overflow-wrap:anywhere}
+.context-code .c-dim{color:#89908e}
+.context-code .c-lime{color:var(--lime)}
+.context-code .c-orange{color:#ffad8b}
+.layer-footnote{display:flex;gap:12px;align-items:flex-start;margin:28px 0 0;padding-top:22px;border-top:1px solid rgba(244,239,228,.16);font-size:13.5px;line-height:1.8;color:#b8b5a9}
+.layer-footnote strong{color:var(--paper);font-weight:700;white-space:nowrap}
+
+/* ============ 03 · Quick start ============ */
+.start-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:start}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;padding:24px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:1.5px solid var(--ink)}
+.step-no{font-family:var(--serif);font-size:46px;font-weight:400;line-height:.9;letter-spacing:-.05em;color:var(--ink)}
+.step h3{font-size:19px;font-weight:700;line-height:1.4;margin:0 0 8px}
+.step p{margin:0;font-size:14.5px;line-height:1.8;color:var(--muted)}
+.step-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.step-tags span{padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--muted)}
+.code-lab{min-width:0;position:relative}
+.code-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.code-tab{appearance:none;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:12px;font-weight:600;line-height:1.5;transition:all .2s}
+.code-tab:hover{color:var(--ink);border-color:var(--line-strong)}
+.code-tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.code-window{overflow:hidden;background:#15191c;border:1.5px solid var(--ink);border-radius:18px;box-shadow:6px 7px 0 var(--ink)}
+.code-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid rgba(244,239,228,.12);font-family:var(--mono);font-size:10px;letter-spacing:.02em;color:#b7b4a7}
+.code-dots{display:flex;gap:5px;flex:none}
+.code-dots i{width:8px;height:8px;border-radius:50%;background:#ff7351}
+.code-dots i:nth-child(2){background:#ffc95b}
+.code-dots i:nth-child(3){background:#b6de5c}
+.code-file{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dcd7cb}
+.copy-btn{appearance:none;flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid rgba(244,239,228,.28);border-radius:7px;background:rgba(244,239,228,.06);color:var(--paper);font-family:var(--mono);font-size:10px;letter-spacing:.04em;line-height:1.5;transition:background .2s,border-color .2s,color .2s}
+.copy-btn:hover,.copy-btn.is-copied{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.copy-btn svg{width:13px;height:13px}
+.code-panels{max-height:620px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(244,239,228,.25) transparent}
+.code-panel{margin:0;padding:20px 20px 24px;font-family:var(--mono);font-size:12px;line-height:1.75;white-space:pre;overflow-x:auto;tab-size:2;color:#ebe6da}
+.code-panel code{font-family:inherit}
+.tok-rule{color:#7f8a8b}
+.tok-key{color:var(--lime)}
+.tok-val{color:#f4efe4}
+.tok-head{color:#ffaf8f;font-weight:700}
+.tok-num{color:#a9d8ff}
+.tok-check{color:var(--lime)}
+.tok-inline{color:#d8ff4f}
+.tok-punc{color:#89918f}
+.tip-card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;margin-top:20px;padding:20px 22px;border:1.5px solid var(--ink);border-radius:16px;background:var(--lime);box-shadow:4px 5px 0 var(--ink)}
+.tip-label{align-self:start;height:max-content;padding:6px 8px;border-radius:6px;background:var(--ink);color:var(--lime);font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.tip-card h3{font-size:17px;line-height:1.45;margin:0 0 8px}
+.tip-card p{margin:0;font-size:13.5px;line-height:1.75;color:rgba(20,23,26,.8)}
+.tip-card .bad-example,.tip-card .good-example{display:block;margin-top:3px;font-family:var(--mono);font-size:11.5px;line-height:1.8}
+.tip-card .bad-example{text-decoration:line-through;opacity:.64}
+
+/* ============ 04 · Builder ============ */
+.builder{background:#e9e1d0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.builder-shell{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:start}
+.builder-controls{min-width:0;padding:26px;border:1.5px solid var(--ink);border-radius:20px;background:var(--white);box-shadow:6px 7px 0 var(--ink)}
+.control-block{margin:0;padding:0;border:0;min-width:0}
+.control-block + .control-block{margin-top:28px}
+.control-legend{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:0;font-size:16px;font-weight:700;line-height:1.5}
+.step-chip{display:inline-flex;flex:none;padding:4px 7px;border-radius:5px;background:var(--ink);color:var(--lime);font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.08em}
+.scenario-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.scenario-option{position:relative;display:block}
+.scenario-option input,.toggle-row input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.scenario-card{position:relative;display:flex;flex-direction:column;min-height:118px;padding:14px 14px 12px;border:1.5px solid var(--line-strong);border-radius:13px;background:#fbf8f0;cursor:pointer;transition:background .2s,color .2s,transform .2s,border-color .2s,box-shadow .2s}
+.scenario-option:hover .scenario-card{border-color:var(--ink);transform:translateY(-2px)}
+.scenario-option input:focus-visible + .scenario-card{outline:2px solid var(--blue);outline-offset:3px}
+.scenario-option input:checked + .scenario-card{background:var(--ink);color:var(--paper);border-color:var(--ink);box-shadow:3px 4px 0 var(--lime);transform:translate(-2px,-2px)}
+.scenario-meta{margin-bottom:10px;font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;opacity:.6}
+.scenario-card strong{display:block;margin-bottom:5px;font-family:var(--serif);font-size:22px;line-height:1.1;letter-spacing:-.02em}
+.scenario-card small{display:block;padding-right:18px;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.scenario-option input:checked + .scenario-card small{color:#b9b6a9}
+.radio-dot{position:absolute;right:12px;top:13px;width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;opacity:.62}
+.scenario-option input:checked + .scenario-card .radio-dot{border-color:var(--lime);opacity:1}
+.scenario-option input:checked + .scenario-card .radio-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--lime)}
+.toggle-list{display:grid;gap:8px}
+.toggle-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#f9f5ea;cursor:pointer;transition:border-color .2s,background .2s}
+.toggle-row:hover{border-color:var(--line-strong)}
+.switch{position:relative;display:block;width:38px;height:22px;border-radius:999px;background:rgba(20,23,26,.16);transition:background .2s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--white);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s,background .2s}
+.toggle-row input:checked + .switch{background:var(--ink)}
+.toggle-row input:checked + .switch::after{transform:translateX(16px);background:var(--lime)}
+.toggle-row input:focus-visible + .switch{outline:2px solid var(--blue);outline-offset:3px}
+.toggle-copy strong{display:block;font-size:13.5px;line-height:1.35}
+.toggle-copy small{display:block;margin-top:2px;font-size:11.5px;line-height:1.5;color:var(--muted)}
+.builder-hint{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.75;color:var(--muted)}
+.builder-hint strong{color:var(--ink)}
+.builder-preview{position:sticky;top:92px;min-width:0;overflow:hidden;border:1.5px solid var(--ink);border-radius:20px;background:#15191c;color:var(--paper);box-shadow:6px 7px 0 var(--ink)}
+.preview-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid rgba(244,239,228,.12);font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#c8c4b7}
+.live{display:inline-flex;align-items:center;gap:7px;color:var(--lime);white-space:nowrap}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(216,255,79,.15);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(216,255,79,.02)}}
+.preview-file{flex:1;min-width:80px;color:var(--paper);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.preview-stats{white-space:nowrap;color:#9d9f99}
+.preview-scroll{max-height:600px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(244,239,228,.25) transparent}
+.skill-preview{margin:0;padding:20px 20px 18px;font-family:var(--mono);font-size:12px;line-height:1.75;white-space:pre;overflow-x:auto;tab-size:2;color:#e8e3d7}
+.skill-preview code{font-family:inherit}
+.preview-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-top:1px solid rgba(244,239,228,.12)}
+.preview-path{min-width:0;font-family:var(--mono);font-size:10px;line-height:1.5;color:#a6a69d}
+.preview-path strong{color:var(--lime);font-weight:600}
+.preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ============ 05 · Advanced playbook ============ */
+.adv-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.adv-card{position:relative;display:flex;flex-direction:column;overflow:hidden;min-height:270px;padding:26px 28px;border:1.5px solid var(--ink);border-radius:18px;background:var(--white)}
+.adv-a{grid-column:span 7}
+.adv-b{grid-column:span 5}
+.adv-c{grid-column:span 5}
+.adv-d{grid-column:span 7}
+.adv-e,.adv-f{grid-column:span 6}
+.adv-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px;padding-bottom:11px;border-bottom:1px solid currentColor;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+.adv-card h3{font-family:var(--serif);font-weight:700;font-size:clamp(1.7rem,2.4vw,2.35rem);line-height:1.2;letter-spacing:-.03em;margin:0 0 12px}
+.adv-card p{max-width:620px;margin:0;font-size:14.5px;line-height:1.8;color:var(--muted)}
+.adv-visual{margin-top:auto;padding-top:20px}
+.adv-b{background:var(--lime)}
+.adv-b p{color:#35410d}
+.adv-c{background:#ffd8c5}
+.adv-c p{color:#592b1b}
+.adv-d{background:#15191c;color:var(--paper)}
+.adv-d p{color:#bdbbaf}
+.adv-d .adv-top{opacity:.8;color:#d2cfc3}
+.adv-e{background:var(--sky)}
+.adv-e p{color:#1f385c}
+.adv-f{background:#ff895f}
+.adv-f p{color:#3d1e12}
+.terminal-mini{padding:12px 14px;border-radius:11px;background:#111518;color:#e6e1d4;font-family:var(--mono);font-size:10.5px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.terminal-mini .ok{color:var(--lime)}
+.terminal-mini .dim{color:#8e9591}
+.decision-list{display:grid;gap:7px;font-size:12px}
+.decision-row{display:grid;grid-template-columns:minmax(0,.9fr) auto minmax(0,1.35fr);gap:10px;align-items:center}
+.decision-row .cond{padding-bottom:3px;border-bottom:1px solid rgba(20,23,26,.22);font-family:var(--mono);font-size:10.5px}
+.decision-row .arrow{font-family:var(--mono);opacity:.5}
+.calibrate{display:grid;gap:8px}
+.calibrate-row{padding:9px 11px;border-radius:8px;background:rgba(255,255,255,.38);font-size:12px;line-height:1.55}
+.calibrate-row.bad{opacity:.68}
+.calibrate-row b{display:block;margin-bottom:2px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em}
+.tree-mini{margin:0;padding:12px 14px;border-radius:10px;background:#111518;color:#c2c3b7;font-family:var(--mono);font-size:10.5px;line-height:1.75;white-space:pre;overflow:auto}
+.tree-mini .lit{color:var(--lime)}
+.eval-grid{display:grid;gap:6px}
+.eval-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:7px;border-top:1px solid rgba(20,23,26,.18);font-family:var(--mono);font-size:10.5px}
+.eval-row span:last-child{padding:2px 7px;border-radius:999px;background:var(--ink);color:var(--lime);font-size:9.5px}
+.guard-line{display:grid;gap:0;font-family:var(--mono);font-size:10.5px;line-height:1.75}
+.guard-line > div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid rgba(20,23,26,.22)}
+.guard-line b{font-weight:700}
+
+/* ============ 06 · Human × AI ============ */
+.co-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 46px;border-top:1.5px solid var(--ink)}
+.co-step{position:relative;padding:20px 20px 0 0}
+.co-step:not(:last-child)::after{content:"→";position:absolute;right:12px;top:22px;font-family:var(--mono);font-size:16px;opacity:.4}
+.co-step b{display:inline-block;margin-bottom:12px;padding:3px 6px;border-radius:4px;background:var(--ink);color:var(--lime);font-family:var(--mono);font-size:10px;letter-spacing:.08em}
+.co-step h3{font-size:17px;line-height:1.35;margin:0 0 6px}
+.co-step p{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+.ai-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:34px;align-items:start}
+.ai-notes{display:grid;gap:0}
+.ai-note{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;padding:22px 0;border-top:1px solid var(--line)}
+.ai-note:first-child{border-top:1.5px solid var(--ink);padding-top:24px}
+.ai-note-mark{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--ink);border-radius:7px;background:var(--lime);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.04em}
+.ai-note h3{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.25;letter-spacing:-.02em;margin:0 0 7px}
+.ai-note p{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
+.ai-note p strong{color:var(--ink)}
+.prompt-lab{min-width:0;position:relative}
+.prompt-window .code-panels{max-height:570px}
+.prompt-panel{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.82;color:#e9e4d8}
+.invoke-band{display:grid;grid-template-columns:225px minmax(0,1fr);gap:24px;margin-top:42px;padding:24px 26px;border:1.5px solid var(--ink);border-radius:18px;background:var(--white);box-shadow:5px 6px 0 var(--ink)}
+.invoke-label span{display:block;margin-bottom:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.invoke-label strong{display:block;font-family:var(--serif);font-size:25px;line-height:1.3;letter-spacing:-.02em}
+.invoke-examples{display:grid;gap:8px}
+.invoke-sample{margin:0;padding:10px 14px;border-left:3px solid var(--lime);border-radius:0 8px 8px 0;background:var(--paper);font-size:13.5px;line-height:1.7}
+.invoke-sample code{margin-right:6px;padding:2px 6px;border-radius:5px;background:var(--ink);color:var(--lime);font-family:var(--mono);font-size:11.5px}
+.invoke-note{grid-column:1/-1;margin:0;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.7;color:var(--muted)}
+
+/* ============ DSH field note ============ */
+.dsh{position:relative;overflow:hidden;padding:96px 24px;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);background:#2447e8;color:#f8f3e6}
+.dsh::before{content:"DSH";position:absolute;right:-.05em;bottom:-.3em;font-family:var(--serif);font-weight:700;font-size:min(38vw,500px);line-height:.8;letter-spacing:-.08em;color:rgba(255,255,255,.07);pointer-events:none}
+.dsh .container{position:relative;z-index:1}
+.dsh .eyebrow{color:#dce4ff}
+.dsh .eyebrow-dot{background:var(--lime);box-shadow:0 0 0 4px rgba(216,255,79,.15)}
+.dsh-head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:end;margin-bottom:42px}
+.dsh h2{font-family:var(--serif);font-weight:700;font-size:clamp(2.35rem,4.6vw,4.2rem);line-height:1.15;letter-spacing:-.04em;margin:14px 0 0}
+.dsh-lead{justify-self:end;max-width:520px;margin:0;font-size:15.5px;line-height:1.85;color:#e8ecff}
+.dsh-grid{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:14px}
+.dsh-card{min-width:0;padding:22px;border:1px solid rgba(255,255,255,.32);border-radius:16px;background:rgba(8,20,90,.27);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dsh-card .tag{display:inline-block;margin-bottom:16px;padding:5px 8px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#f6f2e6}
+.dsh-card h3{font-size:16px;line-height:1.4;margin:0 0 12px}
+.dsh-card code.path{display:block;margin-top:7px;padding:8px 10px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:rgba(6,15,70,.4);color:#fff;font-family:var(--mono);font-size:11.5px;line-height:1.65;overflow-wrap:anywhere}
+.dsh-card p{margin:0;font-size:13px;line-height:1.75;color:#e8ebfb}
+.dsh-card ul{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+.dsh-card li{position:relative;padding-left:14px;font-size:12.5px;line-height:1.65;color:#eef1ff}
+.dsh-card li::before{content:"";position:absolute;left:0;top:.7em;width:5px;height:1px;background:var(--lime)}
+.dsh-card li code,.dsh-card p code{padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.18);color:var(--lime);font-family:var(--mono);font-size:11px}
+.dsh-source{margin:22px 0 0;font-family:var(--mono);font-size:10px;line-height:1.7;letter-spacing:.01em;color:rgba(244,239,228,.75)}
+
+/* ============ 07 · Pitfalls checklist ============ */
+.pitfalls{padding-bottom:122px}
+.pit-panel{overflow:hidden;border:1.5px solid var(--ink);border-radius:20px;background:var(--white);box-shadow:6px 7px 0 var(--ink)}
+.pit-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.pit-top strong{font-family:var(--sans);font-size:14px;letter-spacing:0;color:var(--lime)}
+.pit-progress{height:6px;background:rgba(20,23,26,.1)}
+.pit-progress span{display:block;height:100%;width:0;background:var(--orange);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.pit-list{display:grid;grid-template-columns:1fr 1fr}
+.pit-item{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:13px;align-items:start;padding:20px 24px;border-top:1px solid var(--line);border-right:1px solid var(--line);cursor:pointer;transition:background .2s}
+.pit-item:nth-child(even){border-right:0}
+.pit-item:hover{background:#f7f3e8}
+.pit-item.is-done{background:#f1f5df}
+.pit-item input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pit-box{display:grid;place-items:center;width:23px;height:23px;margin-top:2px;border:1.5px solid var(--ink);border-radius:6px;background:var(--white);transition:background .2s}
+.pit-box::after{content:"";width:10px;height:5px;border-left:2px solid var(--lime);border-bottom:2px solid var(--lime);transform:rotate(-45deg) translate(1px,-1px);opacity:0;transition:opacity .2s}
+.pit-item input:checked + .pit-box{background:var(--ink)}
+.pit-item input:checked + .pit-box::after{opacity:1}
+.pit-item input:focus-visible + .pit-box{outline:2px solid var(--blue);outline-offset:3px}
+.pit-copy strong{display:block;margin-bottom:4px;font-size:15px;line-height:1.45;font-weight:700}
+.pit-copy small{display:block;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.pit-code{padding-top:3px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted)}
+.pit-foot{display:flex;align-items:center;gap:10px;margin:0;padding:16px 24px;border-top:1px solid var(--line);background:#faf6ec;font-size:13px;line-height:1.7;color:var(--muted)}
+.pit-foot::before{content:"→";font-family:var(--mono);color:var(--ink);flex:none}
+.pit-panel.is-complete .pit-top strong{color:#fff}
+.pit-panel.is-complete .pit-foot{background:var(--lime);color:var(--ink);font-weight:600}
+
+/* ============ Footer ============ */
+.site-footer{padding:88px 24px 30px;background:var(--ink);color:var(--paper)}
+.footer-inner{max-width:var(--page);margin:0 auto}
+.footer-top{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding-bottom:56px;border-bottom:1px solid rgba(244,239,228,.24)}
+.footer-kicker{margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#a6a397;text-transform:uppercase}
+.footer-top h2{max-width:920px;margin:16px 0 0;font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,5vw,4.85rem);line-height:1.15;letter-spacing:-.045em}
+.footer-top h2 em{font-style:normal;color:var(--lime)}
+.to-top{flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border:1px solid rgba(244,239,228,.36);border-radius:999px;color:var(--paper);text-decoration:none;font-family:var(--mono);font-size:11px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.to-top:hover{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.footer-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;padding-top:22px;font-family:var(--mono);font-size:10px;line-height:1.7;letter-spacing:.03em;color:#a9a596}
+
+/* ============ Floating bits ============ */
+.back-top{position:fixed;z-index:90;right:22px;bottom:22px;display:grid;place-items:center;width:42px;height:42px;border:1.5px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:16px;box-shadow:3px 3px 0 var(--ink);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s,transform .25s,background .2s}
+.back-top.is-visible{opacity:1;pointer-events:auto;transform:none}
+.back-top:hover{background:var(--lime)}
+.toast{position:fixed;z-index:400;left:50%;bottom:28px;max-width:calc(100vw - 32px);padding:11px 18px;border:1px solid rgba(244,239,228,.25);border-radius:999px;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.5;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translate(-50%,16px);transition:opacity .25s,transform .25s}
+.toast.is-show{opacity:1;transform:translate(-50%,0)}
+
+/* ============ Responsive ============ */
+@media (max-width:1180px){
+  .version-chip{display:none}
+}
+@media (max-width:980px){
+  .main-nav{display:none}
+  .menu-btn{display:inline-flex}
+  .hero{grid-template-columns:1fr;gap:34px;padding-top:132px}
+  .hero-copy{max-width:760px}
+  .hero-visual{width:100%;max-width:590px;margin:0 auto}
+  .start-grid{grid-template-columns:1fr;gap:34px}
+  .builder-shell{grid-template-columns:1fr}
+  .builder-preview{position:static}
+  .ai-grid{grid-template-columns:1fr}
+  .adv-a,.adv-b,.adv-c,.adv-d,.adv-e,.adv-f{grid-column:span 6}
+}
+@media (max-width:900px){
+  .layer-layout{grid-template-columns:1fr}
+  .layer-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .layer-tab{grid-template-columns:auto minmax(0,1fr);padding:14px}
+  .layer-tab .go{display:none}
+  .layer-tab[aria-selected="true"]{transform:translateY(-3px)}
+  .co-flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 0}
+  .co-step:not(:last-child)::after{display:none}
+  .dsh-head{grid-template-columns:1fr;gap:18px}
+  .dsh-lead{justify-self:start}
+  .dsh-grid{grid-template-columns:1fr 1fr}
+  .dsh-card:last-child{grid-column:1/-1}
+  .concept-grid{grid-template-columns:1fr}
+  .concept-card{min-height:0}
+  .concept-card .big-word{padding-top:18px}
+  .fit-grid{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .section{padding:78px 18px}
+  .layers,.dsh{padding-left:18px;padding-right:18px}
+  .site-header{padding:0 18px;gap:14px}
+  .brand-name small{display:none}
+  .mobile-nav{padding-left:18px;padding-right:18px}
+  .hero{padding:122px 18px 68px}
+  .hero h1{font-size:clamp(2.95rem,12.3vw,4.5rem)}
+  .section-head{grid-template-columns:1fr;gap:16px;margin-bottom:34px}
+  .section-index{display:flex;align-items:center;gap:14px;padding-top:0}
+  .section-index .idx-no{font-size:40px}
+  .section-index .idx-label{margin:0;padding:4px 0 4px 14px;border-top:0;border-left:1px solid currentColor}
+  .section h2.title{font-size:clamp(2.1rem,9vw,3.2rem)}
+  .section-intro{font-size:15.5px}
+  .thesis{grid-template-columns:1fr;gap:20px;padding-bottom:32px}
+  .thesis-side{padding-left:0;padding-top:16px;border-left:0;border-top:1px solid var(--line)}
+  .layer-tab{padding:12px}
+  .layer-tab strong{font-size:15px}
+  .layer-tab small{font-size:11px}
+  .layer-panel{grid-template-columns:1fr;gap:24px;min-height:0}
+  .layer-stage{padding:22px 18px;min-height:0}
+  .layer-footnote{flex-direction:column;gap:4px}
+  .adv-a,.adv-b,.adv-c,.adv-d,.adv-e,.adv-f{grid-column:span 6}
+  .ai-note h3{font-size:22px}
+  .invoke-band{grid-template-columns:1fr;padding:20px}
+  .invoke-note{grid-column:auto}
+  .dsh{padding-top:72px;padding-bottom:72px}
+  .pit-item{padding:18px}
+  .site-footer{padding:70px 18px 24px}
+  .footer-top{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:640px){
+  .layer-tabs{grid-template-columns:1fr}
+  .layer-tab{grid-template-columns:auto minmax(0,1fr) auto}
+  .layer-tab .go{display:block}
+  .layer-tab[aria-selected="true"]{transform:none}
+  .builder-controls{padding:20px}
+  .builder-preview{border-radius:16px}
+  .skill-preview{padding:18px 16px 14px;font-size:11px}
+  .preview-head{padding:12px 14px;gap:8px 12px}
+  .preview-foot{padding:13px 14px}
+  .code-panel{padding:18px 16px 20px;font-size:11px}
+  .prompt-panel{font-size:11px}
+  .adv-a,.adv-b,.adv-c,.adv-d,.adv-e,.adv-f{grid-column:1/-1}
+  .adv-card{min-height:0;padding:24px 22px}
+  .dsh-grid{grid-template-columns:1fr}
+  .dsh-card:last-child{grid-column:auto}
+  .pit-list{grid-template-columns:1fr}
+  .pit-item{border-right:0 !important}
+  .co-flow{grid-template-columns:1fr}
+  .ticker-track{animation-duration:36s}
+  .to-top{align-self:flex-start}
+  .back-top{right:14px;bottom:14px}
+}
+@media (max-width:480px){
+  .scenario-grid{grid-template-columns:1fr}
+  .hero-actions{flex-direction:column;align-items:stretch}
+  .hero-actions .btn{width:100%}
+  .hero-meta{gap:10px 16px}
+  .hero-meta li{font-size:11px}
+  .hero-card{padding:14px}
+  .hc-catalog{width:93%}
+  .hc-body{width:89%}
+  .hc-resources{width:80%;margin-left:3%}
+  .stamp{width:92px;height:92px;top:-22px;right:-4px;font-size:6.5px}
+  .stamp b{font-size:14px}
+  .catalog-row{column-gap:7px;font-size:9.5px}
+  .catalog-row .cat-desc{font-size:10px}
+  .mini-steps{font-size:10.5px}
+  .res-row{font-size:9.5px}
+  .res-row code{font-size:9.5px}
+  .tip-card{grid-template-columns:1fr;gap:10px}
+  .step{grid-template-columns:44px minmax(0,1fr);gap:12px}
+  .step-no{font-size:38px}
+  .builder-controls{padding:16px}
+  .control-legend{font-size:15px}
+  .preview-stats{width:100%;order:3}
+  .pit-top{padding:15px 18px}
+  .pit-foot{padding:14px 18px}
+  .intro-band{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .ticker-track{animation:none;flex-wrap:wrap;width:auto;white-space:normal}
+  .ticker-group:last-child{display:none}
+  .ticker-group{flex-wrap:wrap;gap:10px 22px;padding:0 18px}
+  .tick{gap:18px}
+  .hero-card{transform:none !important}
+  .js .reveal{opacity:1;transform:none}
+}
+@media print{
+  .site-header,.progress,.ticker,.back-top,.toast,.menu-btn{display:none !important}
+  .js .reveal{opacity:1 !important;transform:none !important}
+  body{background:#fff}
+  .section{padding:32px 0}
+  .hero{padding-top:30px}
+  .builder-preview{position:static}
+  .dsh,.layer-stage,.code-window,.builder-preview{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">跳到正文</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="site-header">
+  <a class="brand" href="#top" aria-label="Skill 技能手册 · 回到顶部">
+    <span class="brand-mark" aria-hidden="true">S<span>/</span></span>
+    <span class="brand-name">SKILL FIELD MANUAL<small>AI 时代的方法封装术</small></span>
+  </a>
+  <nav class="main-nav" aria-label="章节导航">
+    <a href="#what">认识 Skill</a>
+    <a href="#layers">三层结构</a>
+    <a href="#start">快速上手</a>
+    <a href="#builder">装配器</a>
+    <a href="#advanced">进阶用法</a>
+    <a href="#ai">与 AI 协作</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="章节菜单">
+    <span>目录</span>
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg>
+  </button>
+  <span class="version-chip">v1.0 · 可离线</span>
+</header>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="移动端章节导航" hidden>
+  <a href="#what"><span>01</span>认识 Skill</a>
+  <a href="#layers"><span>02</span>三层结构</a>
+  <a href="#start"><span>03</span>快速上手</a>
+  <a href="#builder"><span>04</span>Skill 装配器</a>
+  <a href="#advanced"><span>05</span>进阶用法</a>
+  <a href="#ai"><span>06</span>与 AI 协作</a>
+  <a href="#dsh"><span>＋</span>DSH 现场笔记</a>
+  <a href="#pitfalls"><span>07</span>发布前自检</a>
+</nav>
+
+<main id="main">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>AI AGENT SKILL · 交互式入门手册</p>
+      <h1 id="hero-title">把方法，<br>装进 AI 的<br><span class="hl">下一轮对话。</span></h1>
+      <p class="hero-lead">Skill 不是更长的提示词，而是一本<strong>可被发现、按需加载、反复复用</strong>的工作手册。让 AI 不只是「这次答得不错」，而是「每次都按对的方法做」。</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="#start">从一个最小 Skill 开始 <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        <a class="btn btn-ghost" href="#builder">打开装配器 <span class="btn-arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <ul class="hero-meta" aria-label="本手册速览">
+        <li><b>3</b> 层渐进披露</li>
+        <li><b>4</b> 个可装配场景</li>
+        <li><b>0</b> 个外部依赖</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual" role="img" aria-label="Skill 渐进式披露示意：技能目录常驻上下文，命中任务后加载 SKILL.md 正文，执行中再按需读取 references、scripts 和 assets。">
+      <div class="stamp" aria-hidden="true"><span>PROGRESSIVE</span><b>渐进式披露</b><span>DISCLOSURE</span></div>
+      <div class="hero-stack" aria-hidden="true">
+        <article class="hero-card hc-catalog">
+          <div class="card-top"><span>SKILL CATALOG</span><span>常驻 · 只放摘要</span></div>
+          <div class="catalog-row is-hit">
+            <code>weekly-report</code>
+            <span class="cat-desc">把零散记录整理成结构清晰的周报…</span>
+            <span class="hit">命中</span>
+          </div>
+          <div class="catalog-row">
+            <code>code-review</code>
+            <span class="cat-desc">按团队规范审查代码变更…</span>
+          </div>
+          <div class="catalog-row">
+            <code>meeting-notes</code>
+            <span class="cat-desc">把会议记录变成可执行待办…</span>
+          </div>
+          <p class="card-note">先看「菜单」：名称 + 描述，决定要不要翻开。</p>
+        </article>
+        <div class="flow-label">命中任务才加载正文</div>
+        <article class="hero-card hc-body">
+          <div class="card-top"><span>SKILL.MD</span><span>命中后加载</span></div>
+          <ol class="mini-steps">
+            <li>读取时间范围与原始记录</li>
+            <li>按「结果 → 证据 → 影响」重写</li>
+            <li>标出「待确认」，完成自检</li>
+            <li>输出：本周结果 / 风险 / 下周重点</li>
+          </ol>
+        </article>
+        <article class="hero-card hc-resources">
+          <div class="card-top"><span>RESOURCES</span><span>用到才读</span></div>
+          <div class="res-row"><code>references/</code><span>口径与示例</span></div>
+          <div class="res-row"><code>scripts/</code><span>校验与计算</span></div>
+          <div class="res-row"><code>assets/</code><span>模板与素材</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <div class="ticker-group">
+        <span class="tick">PROGRESSIVE DISCLOSURE</span>
+        <span class="tick">NAME + DESCRIPTION FIRST</span>
+        <span class="tick">LOAD THE BODY ON DEMAND</span>
+        <span class="tick">SCRIPTS FOR DETERMINISM</span>
+        <span class="tick">WRITE THE FAILURE PATHS</span>
+        <span class="tick">TEST WITH REAL TASKS</span>
+        <span class="tick">REUSE THE METHOD</span>
+      </div>
+      <div class="ticker-group">
+        <span class="tick">PROGRESSIVE DISCLOSURE</span>
+        <span class="tick">NAME + DESCRIPTION FIRST</span>
+        <span class="tick">LOAD THE BODY ON DEMAND</span>
+        <span class="tick">SCRIPTS FOR DETERMINISM</span>
+        <span class="tick">WRITE THE FAILURE PATHS</span>
+        <span class="tick">TEST WITH REAL TASKS</span>
+        <span class="tick">REUSE THE METHOD</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 01 · WHAT ==================== -->
+  <section class="section" id="what">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">01</span>
+          <span class="idx-label">Mental Model</span>
+        </div>
+        <div>
+          <h2 class="title">先用一句话，<br>把它想明白。</h2>
+          <p class="section-intro">Skill 不是一个神秘的新模型，也不是一段写得更长的提示词。它是把一项任务的<strong>做法、标准和边界</strong>整理成文件夹，让 AI 在该用的时候找到它、读懂它，然后照着做。</p>
+        </div>
+      </header>
+
+      <div class="thesis reveal">
+        <p class="thesis-main">Skill，是给 AI 的一本<span>按需翻开的岗位手册</span>。</p>
+        <p class="thesis-side">它把「你会做」变成「AI 能稳定做」，而且只在需要的时候才占用上下文。你写下的不是一段对话，而是一套能被反复调用的工作方法。</p>
+      </div>
+
+      <div class="concept-grid">
+        <article class="concept-card is-lime reveal">
+          <span class="concept-tag">IS · 它是</span>
+          <h3>一套可复用的<br>工作方法</h3>
+          <p>把经验写成步骤、判断标准、输出格式和失败兜底。下次遇到同类任务，AI 不用从零猜。</p>
+          <span class="big-word">METHOD, NOT MAGIC.</span>
+        </article>
+        <article class="concept-card is-dark reveal">
+          <span class="concept-tag">IS NOT · 它不是</span>
+          <h3>一段越写越长的<br>提示词</h3>
+          <p>提示词只服务当前这一轮。Skill 有名字、有触发条件；平时只占一条简介，命中任务才加载全文。</p>
+          <span class="big-word">CONTEXT IS A BUDGET.</span>
+        </article>
+        <article class="concept-card is-blue reveal">
+          <span class="concept-tag">ALSO NOT · 也不是</span>
+          <h3>模型微调<br>或新工具</h3>
+          <p>它不改模型权重，也不直接给 AI 新能力。要读写文件、访问数据库或调用 API，仍然需要工具与权限。</p>
+          <span class="big-word">INSTRUCTIONS ≠ CAPABILITIES.</span>
+        </article>
+      </div>
+
+      <div class="fit-wrap reveal">
+        <p class="fit-title"><span>When to use what</span><strong>提示词、Skill、工具，怎么选？</strong></p>
+        <div class="fit-grid">
+          <div class="fit-item">
+            <span class="when">只在这一次需要</span>
+            <strong>Prompt</strong>
+            <span class="what">写进当前对话，临时补充要求，立刻生效。</span>
+          </div>
+          <div class="fit-item">
+            <span class="when">反复出现、步骤稳定、有验收标准</span>
+            <strong>Skill</strong>
+            <span class="what">把方法沉淀成说明书，教 AI「怎么做」。</span>
+          </div>
+          <div class="fit-item">
+            <span class="when">要访问外部系统或真实数据</span>
+            <strong>Tool / MCP</strong>
+            <span class="what">给 AI 装上「手」：读文件、查数据库、调 API。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 02 · LAYERS ==================== -->
+  <section class="section layers section-dark" id="layers">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">02</span>
+          <span class="idx-label">Progressive Disclosure</span>
+        </div>
+        <div>
+          <h2 class="title">让上下文只装，<br>此刻需要的东西。</h2>
+          <p class="section-intro">Skill 最聪明的设计，是「渐进式披露」：先把最小的线索放进上下文，等任务真的匹配，才逐层翻开。点一点右侧的三层，看看模型在不同时刻到底看到了什么。</p>
+        </div>
+      </header>
+
+      <div class="layer-layout reveal" id="layerExplorer">
+        <div class="layer-tabs" role="tablist" aria-label="Skill 的三个加载层次">
+          <button class="layer-tab" id="layer-tab-0" role="tab" type="button" aria-selected="true" aria-controls="layer-panel-0">
+            <span class="num">01</span>
+            <span><strong>目录层</strong><small>先知道「谁会做什么」</small></span>
+            <span class="go" aria-hidden="true">→</span>
+          </button>
+          <button class="layer-tab" id="layer-tab-1" role="tab" type="button" aria-selected="false" aria-controls="layer-panel-1">
+            <span class="num">02</span>
+            <span><strong>正文层</strong><small>确认要做，再翻开 SOP</small></span>
+            <span class="go" aria-hidden="true">→</span>
+          </button>
+          <button class="layer-tab" id="layer-tab-2" role="tab" type="button" aria-selected="false" aria-controls="layer-panel-2">
+            <span class="num">03</span>
+            <span><strong>资源层</strong><small>需要哪一页，就翻哪一页</small></span>
+            <span class="go" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="layer-stage">
+          <div class="layer-panel" id="layer-panel-0" role="tabpanel" aria-labelledby="layer-tab-0">
+            <div>
+              <span class="layer-pill">常驻 · 每个会话可见</span>
+              <h3>先看到菜单，<br>再决定翻哪一本。</h3>
+              <p>模型只看到每个 Skill 的名称和 description。它先判断：现在该不该加载这本手册？</p>
+              <ul class="layer-points">
+                <li>简介写清：能做什么 + 什么时候用</li>
+                <li>此时不加载正文、脚本和资料</li>
+                <li>所以技能可以很多，上下文仍然轻</li>
+              </ul>
+            </div>
+            <div class="context-card" aria-label="模型当前看到的技能目录示意">
+              <div class="context-top"><span>MODEL CONTEXT · CATALOG</span><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<pre class="context-code">session.skills
+<span class="c-dim">────────────────────────────</span>
+<span class="c-lime">weekly-report</span>
+  <span class="c-dim">把零散的工作记录整理成结构清晰的周报…</span>
+<span>code-review</span>
+  <span class="c-dim">按团队规范审查代码变更，优先发现…</span>
+<span>meeting-notes</span>
+  <span class="c-dim">把会议记录变成可执行、可追踪的纪要…</span>
+
+<span class="c-dim">// 只有名字 + 描述进入上下文</span></pre>
+            </div>
+          </div>
+
+          <div class="layer-panel" id="layer-panel-1" role="tabpanel" aria-labelledby="layer-tab-1" hidden>
+            <div>
+              <span class="layer-pill">命中后 · 才占上下文</span>
+              <h3>确认要做，<br>再翻开 SOP。</h3>
+              <p>任务匹配，模型才会读取 SKILL.md 的正文。复杂的方法只在需要时到场，不打扰无关的对话。</p>
+              <ul class="layer-points">
+                <li>正文读标题、步骤、输出格式和边界</li>
+                <li>控制在能扫读的长度，把细节拆出去</li>
+                <li>越大越全，不等于越好用</li>
+              </ul>
+            </div>
+            <div class="context-card" aria-label="命中技能后加载的 SKILL.md 正文示意">
+              <div class="context-top"><span>MODEL CONTEXT · SKILL BODY</span><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<pre class="context-code">skill("weekly-report")
+<span class="c-dim">────────────────────────────</span>
+<span class="c-orange"># 周报整理</span>
+
+1. 确认时间范围、读者和重点
+2. 提取结果、证据、阻塞与下周计划
+3. 按「结果 → 证据 → 影响」重写
+4. 输出，并按清单自检
+
+<span class="c-dim">// 正文只在命中此技能后加载</span></pre>
+            </div>
+          </div>
+
+          <div class="layer-panel" id="layer-panel-2" role="tabpanel" aria-labelledby="layer-tab-2" hidden>
+            <div>
+              <span class="layer-pill">执行中 · 按引用打开</span>
+              <h3>需要哪一页，<br>就翻哪一页。</h3>
+              <p>长术语表、模板在 references/；重复的计算、校验在 scripts/。正文写明何时读取或运行它们即可。</p>
+              <ul class="layer-points">
+                <li>references/ — 需要时读取，不必全量加载</li>
+                <li>scripts/ — 用代码保证计算与格式稳定</li>
+                <li>assets/ — 模板、图片只在输出时引用</li>
+              </ul>
+            </div>
+            <div class="context-card" aria-label="执行中按需读取资源和脚本的示意">
+              <div class="context-top"><span>MODEL CONTEXT · ON DEMAND</span><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span></div>
+<pre class="context-code">references/glossary.md
+  <span class="c-lime">↳</span> 只在核对指标口径时读取
+
+scripts/check_numbers.py
+  <span class="c-lime">↳</span> 只在校验数字时运行
+
+assets/report-template.md
+  <span class="c-lime">↳</span> 只套用模板时打开
+
+<span class="c-dim">// 用到才读，正文保持轻量</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="layer-footnote reveal"><strong>一句话记住</strong><span>不是把所有信息藏起来，而是在正确的时机，给 AI 刚刚好的信息。</span></p>
+    </div>
+  </section>
+
+  <!-- ==================== 03 · QUICK START ==================== -->
+  <section class="section" id="start">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">03</span>
+          <span class="idx-label">Quick Start</span>
+        </div>
+        <div>
+          <h2 class="title">第一次做，<br>三步就够。</h2>
+          <p class="section-intro">不用一上来就写完美版本。先做一个「能跑通一件事」的小 Skill，再用真实任务把它磨好。下面是一份可以直接抄作业的最小示例。</p>
+        </div>
+      </header>
+
+      <div class="start-grid">
+        <div class="steps">
+          <article class="step reveal">
+            <span class="step-no" aria-hidden="true">01</span>
+            <div>
+              <h3>找一件「你会重复做的事」</h3>
+              <p>每周写周报、每次审查代码、每场会议整理纪要……越是步骤稳定、又有明确好坏标准的事，越值得写成 Skill。</p>
+              <div class="step-tags"><span>高频</span><span>步骤稳定</span><span>可验收</span></div>
+            </div>
+          </article>
+          <article class="step reveal">
+            <span class="step-no" aria-hidden="true">02</span>
+            <div>
+              <h3>写一份最短可用的 SKILL.md</h3>
+              <p>先只回答四个问题：什么时候用？按什么步骤做？交付什么格式？出错怎么办？一页能讲清，就不要写十页。</p>
+              <div class="step-tags"><span>name</span><span>description</span><span>workflow</span></div>
+            </div>
+          </article>
+          <article class="step reveal">
+            <span class="step-no" aria-hidden="true">03</span>
+            <div>
+              <h3>用真实任务验收，再迭代</h3>
+              <p>拿一个真实输入跑一遍，再试信息不全和无关请求。AI 走偏时，不要只修这次回答——把缺的规则补回 Skill。</p>
+              <div class="step-tags"><span>典型输入</span><span>边界输入</span><span>回归测试</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="code-lab reveal" id="codeLab">
+          <div class="code-tabs" role="tablist" aria-label="示例代码类型">
+            <button class="code-tab" id="code-tab-skill" role="tab" type="button" aria-selected="true" aria-controls="code-panel-skill" data-file="weekly-report/SKILL.md">SKILL.md</button>
+            <button class="code-tab" id="code-tab-tree" role="tab" type="button" aria-selected="false" aria-controls="code-panel-tree" data-file="weekly-report/">目录结构</button>
+            <button class="code-tab" id="code-tab-dsh" role="tab" type="button" aria-selected="false" aria-controls="code-panel-dsh" data-file=".dsh/skills/weekly-report/SKILL.md">DSH 放哪里</button>
+          </div>
+
+          <div class="code-window">
+            <div class="code-bar">
+              <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-file" id="codeFilename">weekly-report/SKILL.md</span>
+              <button class="copy-btn" id="copyCode" type="button" data-copy-target="mdExample" aria-label="复制当前代码">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                <span class="copy-label">复制</span>
+              </button>
+            </div>
+            <div class="code-panels">
+              <pre class="code-panel" id="code-panel-skill" role="tabpanel" aria-labelledby="code-tab-skill"><code id="mdExample">---
+name: weekly-report
+description: 把零散的工作记录整理成结构清晰的周报。当用户要求写周报、总结本周工作或整理项目进展时使用。
+---
+
+# 周报整理
+
+## 开始前
+- 确认时间范围、读者，以及本周最重要的一项结果。
+- 信息不足时只追问缺失项，不补写成事实。
+
+## 工作流
+1. 通读输入，提取完成事项、证据、阻塞和下周计划。
+2. 把每条进展改写成「结果 → 证据 → 影响」。
+3. 合并重复项，删除空话，把无出处的内容标为「待确认」。
+4. 按下方格式输出，并完成自检。
+
+## 输出规范
+- 用「本周结果 / 风险与阻塞 / 下周重点」三个小节。
+- 开头一句话总结，最多 40 字；每条进展最多 30 字。
+- 风险需写明影响，以及需要谁提供什么支持。
+
+## 信息不足与异常
+- 时间范围或读者缺失时，先问清这两项再动笔。
+- 数字没有出处时保留「待确认」，不要猜测。
+- 输入与工作无关时，说明缺少什么，不硬写周报。
+
+## 交付前自检
+- [ ] 每个数字都能在输入中找到出处
+- [ ] 计划没有写成已完成
+- [ ] 已删除重复项和空话
+
+## 参考资料
+仅在需要时读取：
+- 统计口径：`references/glossary.md`
+- 格式范本：`references/example.md`</code></pre>
+
+              <pre class="code-panel" id="code-panel-tree" role="tabpanel" aria-labelledby="code-tab-tree" hidden><code>weekly-report/
+├── SKILL.md              # 必需：入口、流程与判断标准
+├── references/           # 可选：按需读取的细节
+│   ├── glossary.md       #   指标口径
+│   └── example.md        #   格式范本
+├── scripts/              # 可选：确定性的脚本
+│   └── check_numbers.py  #   校验数字
+└── assets/               # 可选：模板、图片等素材
+    └── report-template.md
+
+只把这条路径放进技能根目录：
+<skills-root>/weekly-report/SKILL.md</code></pre>
+
+              <pre class="code-panel" id="code-panel-dsh" role="tabpanel" aria-labelledby="code-tab-dsh" hidden><code>&lt;项目根目录&gt;/
+├── .dsh/
+│   └── skills/
+│       └── weekly-report/
+│           └── SKILL.md      ← 推荐：目录式 Skill
+├── .agents/
+│   └── skills/
+│       └── meeting-notes.md  ← 也支持：根目录下一层 .md
+└── src/
+
+用户级位置：
+~/.dsh/skills/&lt;name&gt;/SKILL.md
+~/.agents/skills/&lt;name&gt;/SKILL.md</code></pre>
+            </div>
+          </div>
+
+          <aside class="tip-card">
+            <span class="tip-label">最容易被忽略的一行</span>
+            <div>
+              <h3>把 description 写成「能做什么 + 什么时候用」。</h3>
+              <p>它是唯一常驻目录的部分，也是 AI 决定要不要翻开的依据。宁具体，不抽象。</p>
+              <span class="bad-example">× 一个很有用的周报技能</span>
+              <span class="good-example">✓ 把零散的工作记录整理成结构清晰的周报。当用户要求写周报、总结本周工作或整理项目进展时使用。</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 04 · BUILDER ==================== -->
+  <section class="section builder" id="builder">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">04</span>
+          <span class="idx-label">Skill Builder</span>
+        </div>
+        <div>
+          <h2 class="title">把脑子里的流程，<br>现场装成一份 Skill。</h2>
+          <p class="section-intro">选一个场景，再勾选你想要的强化模块。右侧会实时生成一份可以带走的 SKILL.md 草案——复制或下载后，把方括号里的内容换成你的真实规范，就可以开始试跑。</p>
+        </div>
+      </header>
+
+      <noscript><p style="margin:0 0 18px;padding:12px 16px;border:1.5px solid #14171a;border-radius:12px;background:#d8ff4f;font-size:14px">装配器和交互标签需要启用 JavaScript；其余内容可以正常阅读。</p></noscript>
+
+      <div class="builder-shell">
+        <div class="builder-controls reveal">
+          <fieldset class="control-block">
+            <legend class="control-legend"><span class="step-chip">STEP A</span>选一个高频场景</legend>
+            <div class="scenario-grid">
+              <label class="scenario-option">
+                <input type="radio" name="scenario" value="weekly-report" checked>
+                <span class="scenario-card">
+                  <span class="scenario-meta">01 · WEEKLY</span>
+                  <strong>周报整理</strong>
+                  <small>把流水账写成结果</small>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="scenario-option">
+                <input type="radio" name="scenario" value="code-review">
+                <span class="scenario-card">
+                  <span class="scenario-meta">02 · REVIEW</span>
+                  <strong>代码审查</strong>
+                  <small>先抓阻断风险，再提建议</small>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="scenario-option">
+                <input type="radio" name="scenario" value="meeting-notes">
+                <span class="scenario-card">
+                  <span class="scenario-meta">03 · MEETING</span>
+                  <strong>会议纪要</strong>
+                  <small>决议、负责人、截止时间</small>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="scenario-option">
+                <input type="radio" name="scenario" value="data-analysis">
+                <span class="scenario-card">
+                  <span class="scenario-meta">04 · DATA</span>
+                  <strong>数据分析</strong>
+                  <small>每个结论都有依据</small>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-block">
+            <legend class="control-legend"><span class="step-chip">STEP B</span>加上强化模块</legend>
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <input type="checkbox" data-extra="checks" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-copy"><strong>交付前自检</strong><small>把验收标准写进指令，让 AI 交卷前自己检查</small></span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" data-extra="failure" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-copy"><strong>失败与澄清</strong><small>信息不全、工具失败时该怎么办</small></span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" data-extra="examples">
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-copy"><strong>正反例对照</strong><small>一正一反，校准「什么叫好」</small></span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" data-extra="script">
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-copy"><strong>脚本与确定性</strong><small>让算数字、转格式有可重复的路径</small></span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" data-extra="refs">
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-copy"><strong>参考与资源</strong><small>把长资料拆出去，只在需要时读取</small></span>
+              </label>
+            </div>
+            <p class="builder-hint"><strong>注意：</strong>勾选「脚本与资源」后，生成的脚本文件名只是占位示例。请替换成你项目里真实存在的路径；没有对应文件时，删掉那一节，或只留下你真正会创建的文件。</p>
+          </fieldset>
+        </div>
+
+        <div class="builder-preview reveal" aria-label="实时生成的 SKILL.md 预览">
+          <div class="preview-head">
+            <span class="live">LIVE PREVIEW</span>
+            <span class="preview-file" id="previewFile">weekly-report/SKILL.md</span>
+            <span class="preview-stats"><span id="previewLines">0</span> 行 · <span id="previewChars">0</span> 字符</span>
+          </div>
+          <div class="preview-scroll" tabindex="0" aria-label="SKILL.md 预览内容，可滚动">
+            <pre class="skill-preview"><code id="skillPreview">正在装配…</code></pre>
+          </div>
+          <div class="preview-foot">
+            <div class="preview-path">保存为 <strong id="previewSavePath">weekly-report/SKILL.md</strong></div>
+            <div class="preview-actions">
+              <button class="btn btn-lime btn-sm" id="copySkill" type="button">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                <span class="copy-label">复制 Markdown</span>
+              </button>
+              <button class="btn btn-outline-light btn-sm" id="downloadSkill" type="button">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>
+                <span>下载 SKILL.md</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 05 · ADVANCED ==================== -->
+  <section class="section" id="advanced">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">05</span>
+          <span class="idx-label">Advanced Playbook</span>
+        </div>
+        <div>
+          <h2 class="title">从「能用」到<b style="font-weight:700;color:var(--ink)">「团队敢用」</b>。</h2>
+          <p class="section-intro">基础用法是「写一份说明」。进阶用法是把它当成<strong>产品</strong>来设计：让结果稳定、边界清楚、能被测试，也能持续变好。下面六件事，值得写完第一版之后立刻补上。</p>
+        </div>
+      </header>
+
+      <div class="adv-grid">
+        <article class="adv-card adv-a reveal">
+          <div class="adv-top"><span>01 / Tool-use</span><span>确定性</span></div>
+          <h3>把确定性交给脚本</h3>
+          <p>计算、格式转换、校验，不该靠模型每次都即兴发挥。把规则写进脚本，并在 Skill 里写清什么时候运行它、失败了怎么办。</p>
+          <div class="adv-visual terminal-mini"><span class="dim">$</span> python scripts/check_numbers.py inputs/weekly.csv
+<span class="dim">checking 24 rows...</span>
+<span class="ok">✓ 24 rows checked · 0 mismatches</span></div>
+        </article>
+
+        <article class="adv-card adv-b reveal">
+          <div class="adv-top"><span>02 / Failure paths</span><span>边界</span></div>
+          <h3>给失败<br>先写剧本</h3>
+          <p>好 Skill 不只描述顺利路径。信息缺失、工具报错、结果矛盾时该做什么，提前写成判断规则。</p>
+          <div class="adv-visual decision-list">
+            <div class="decision-row"><span class="cond">关键输入缺失</span><span class="arrow">→</span><span>只追问缺失项，不猜</span></div>
+            <div class="decision-row"><span class="cond">数据互相矛盾</span><span class="arrow">→</span><span>指出差异并停下来</span></div>
+            <div class="decision-row"><span class="cond">工具连续失败</span><span class="arrow">→</span><span>报告错误，不假装完成</span></div>
+          </div>
+        </article>
+
+        <article class="adv-card adv-c reveal">
+          <div class="adv-top"><span>03 / Good &amp; bad</span><span>品味</span></div>
+          <h3>用一对反例<br>校准品味</h3>
+          <p>「要专业」「要简洁」太抽象。给一好一坏两个样例，模型对「不要什么」的理解，常常比十句形容词更准。</p>
+          <div class="adv-visual calibrate">
+            <div class="calibrate-row bad"><b>不要这样</b>优化了登录体验，效果显著。</div>
+            <div class="calibrate-row"><b>希望这样</b>修复跳转后上线，转化率由 12% 升至 18%（来源：埋点看板）。</div>
+          </div>
+        </article>
+
+        <article class="adv-card adv-d reveal">
+          <div class="adv-top"><span>04 / References</span><span>分层</span></div>
+          <h3>大块知识，<br>放到 references/。</h3>
+          <p>SKILL.md 只留决策与流程。术语表、长手册、报告模板放进独立文件，在正文里写明「什么时候读哪一份」。</p>
+          <div class="adv-visual tree-mini">weekly-report/
+├── <span class="lit">SKILL.md</span>        ← 流程与决策
+├── references/
+│   ├── glossary.md    ← 核对口径时读
+│   └── example.md     ← 对齐格式时读
+└── scripts/
+    └── check_numbers.py</div>
+        </article>
+
+        <article class="adv-card adv-e reveal">
+          <div class="adv-top"><span>05 / Evals</span><span>验收</span></div>
+          <h3>像测试代码一样<br>测 Skill</h3>
+          <p>准备三类用例：典型输入、信息不全、无关或异常请求。每次改完都跑同一组，别凭一次好结果就发布。</p>
+          <div class="adv-visual eval-grid">
+            <div class="eval-row"><span>T01 · 典型输入</span><span>通过</span></div>
+            <div class="eval-row"><span>T02 · 缺少关键字段</span><span>通过</span></div>
+            <div class="eval-row"><span>T03 · 无关或异常请求</span><span>通过</span></div>
+          </div>
+        </article>
+
+        <article class="adv-card adv-f reveal">
+          <div class="adv-top"><span>06 / Safety</span><span>权限</span></div>
+          <h3>Skill 不是<br>权限系统。</h3>
+          <p>不要把密钥写进 SKILL.md，也别让脚本继承超出需要的权限。删除、付款、发送等外部动作，保留人工确认。</p>
+          <div class="adv-visual guard-line">
+            <div><b>Skill</b><span>教 AI 怎么做</span></div>
+            <div><b>Tool / MCP</b><span>让 AI 能碰到什么</span></div>
+            <div><b>Permission</b><span>允许它做什么</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 06 · HUMAN × AI ==================== -->
+  <section class="section" id="ai">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">06</span>
+          <span class="idx-label">Human × AI</span>
+        </div>
+        <div>
+          <h2 class="title">别只让 AI 用 Skill，<br>也让 AI 帮你造 Skill。</h2>
+          <p class="section-intro">最懂你工作的人是你，最适合帮你把经验整理成结构的人，是 AI。别把它当打字机，把它当成访谈者、复盘者和审稿人——你负责真实经验，它负责追问、归纳和挑毛病。</p>
+        </div>
+      </header>
+
+      <div class="co-flow reveal" aria-label="与 AI 共创 Skill 的四个步骤">
+        <article class="co-step">
+          <b>STEP 01</b>
+          <h3>先做一遍</h3>
+          <p>给 AI 一个真实样本，让它看见你如何判断、取舍、交付。</p>
+        </article>
+        <article class="co-step">
+          <b>STEP 02</b>
+          <h3>让 AI 反问</h3>
+          <p>让它就输入、读者、成功标准和边界提 5 个澄清问题。</p>
+        </article>
+        <article class="co-step">
+          <b>STEP 03</b>
+          <h3>写成草案</h3>
+          <p>生成带 name、description、工作流和自检的 SKILL.md 初稿。</p>
+        </article>
+        <article class="co-step">
+          <b>STEP 04</b>
+          <h3>真实任务验收</h3>
+          <p>拿典型、缺失、异常三类输入试跑；失败就沉淀成新规则。</p>
+        </article>
+      </div>
+
+      <div class="ai-grid">
+        <div class="ai-notes">
+          <article class="ai-note reveal">
+            <span class="ai-note-mark" aria-hidden="true">A</span>
+            <div>
+              <h3>让 AI 当访谈者</h3>
+              <p>不要一上来就说「帮我写个 Skill」。先让 AI 访谈你：输入从哪来？谁看输出？什么算做对？哪种情况最容易出错？<strong>把答案写进正文，比堆砌漂亮话有用。</strong></p>
+            </div>
+          </article>
+          <article class="ai-note reveal">
+            <span class="ai-note-mark" aria-hidden="true">B</span>
+            <div>
+              <h3>让 AI 当复盘者</h3>
+              <p>每次输出不满意，先定位失败类型：<strong>触发错了、缺信息、步骤错了，还是验收缺失？</strong>再把修复写成一条可执行规则，补回 SKILL.md，并加一个测试用例。</p>
+            </div>
+          </article>
+          <article class="ai-note reveal">
+            <span class="ai-note-mark" aria-hidden="true">C</span>
+            <div>
+              <h3>让 AI 当陌生审稿人</h3>
+              <p>把 SKILL.md 单独交给另一个 AI，不给它任何背景，让它复述「什么时候用、第一步做什么、失败时怎么办」。<strong>它卡住的地方，就是你没写出来的隐含知识。</strong></p>
+            </div>
+          </article>
+        </div>
+
+        <div class="prompt-lab reveal" id="promptLab">
+          <div class="prompt-tabs" role="tablist" aria-label="与 AI 共创 Skill 的三段提示词">
+            <button class="code-tab prompt-tab" id="prompt-tab-co" role="tab" type="button" aria-selected="true" aria-controls="prompt-panel-co" data-file="prompt/co-create.txt">01 · 从零共创</button>
+            <button class="code-tab prompt-tab" id="prompt-tab-review" role="tab" type="button" aria-selected="false" aria-controls="prompt-panel-review" data-file="prompt/failure-review.txt">02 · 失败复盘</button>
+            <button class="code-tab prompt-tab" id="prompt-tab-audit" role="tab" type="button" aria-selected="false" aria-controls="prompt-panel-audit" data-file="prompt/independent-audit.txt">03 · 独立质检</button>
+          </div>
+          <div class="code-window prompt-window">
+            <div class="code-bar">
+              <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-file" id="promptFilename">prompt/co-create.txt</span>
+              <button class="copy-btn" id="copyPrompt" type="button" data-copy-target="prompt-co-create" aria-label="复制当前提示词">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>
+                <span class="copy-label">复制提示词</span>
+              </button>
+            </div>
+            <div class="code-panels">
+              <pre class="code-panel prompt-panel" id="prompt-panel-co" role="tabpanel" aria-labelledby="prompt-tab-co">你是一位 Agent Skill 设计师。请把下面这项重复性工作，做成一份可复用的 Skill。
+
+先不要直接写最终版本，按顺序完成：
+1. 用 5 个问题澄清：输入、输出、读者、成功标准、失败边界；
+2. 找出这项工作最依赖经验的 3 个判断点；
+3. 起草 SKILL.md：frontmatter（name、description）
+   → 适用边界 → 开始前 → 工作流 → 输出规范
+   → 异常处理 → 交付前自检；
+4. 再给 3 个测试用例：典型输入、信息不全、边界或错误。
+
+我的日常做法：
+……
+一个真实例子：
+……</pre>
+              <pre class="code-panel prompt-panel" id="prompt-panel-review" role="tabpanel" aria-labelledby="prompt-tab-review" hidden>下面是一次执行「某项任务」时的失败。请把它变成 Skill 的长期改进，而不是只修这一次回答。
+
+任务要求：……
+实际输出：……
+具体问题：……
+
+请输出：
+1. 失败类型：触发错误 / 缺少信息 / 步骤错误 / 验收缺失 / 工具误用；
+2. 一条可执行的规则，使用「当……时，先……，不要……」的句式；
+3. 这条规则应放进 SKILL.md 的哪个小节，并给出修改后的完整段落；
+4. 一个能暴露该问题的回归测试用例。</pre>
+              <pre class="code-panel prompt-panel" id="prompt-panel-audit" role="tabpanel" aria-labelledby="prompt-tab-audit" hidden>你第一次拿到这份 SKILL.md，没有任何项目背景。请做一次「可执行性审查」。
+
+请只根据文件内容回答：
+1. 你能否说出它何时触发、何时不该触发？
+2. 哪些步骤依赖没写出来的隐含知识？逐条指出。
+3. 信息缺失、工具报错或结果矛盾时，你该怎么做？
+4. 输出格式可以验收吗？指出模糊形容词和缺少的检查点。
+5. 按优先级给出不超过 5 条最小修改建议。
+
+不要复述全文，不要假设文件之外的项目背景。
+
+SKILL.md：
+……</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="invoke-band reveal">
+        <div class="invoke-label">
+          <span>Say it by name</span>
+          <strong>在对话里，<br>直接点名。</strong>
+        </div>
+        <div class="invoke-examples">
+          <p class="invoke-sample"><code>weekly-report</code>用这个 Skill，把下面的工作记录整理成周报：……</p>
+          <p class="invoke-sample"><code>code-review</code>按这个 Skill 审查本次 diff，先列阻断问题，再给修复建议。</p>
+          <p class="invoke-sample"><code>先不用 Skill</code>这次只是闲聊，直接回答我就好。</p>
+        </div>
+        <p class="invoke-note">在 DeepSeek Harness 中，模型每轮都能看到可调用技能的「名称 + 描述」目录；命中后会加载对应正文。你既可以等它自己选，也可以像上面这样直接点名。明确说「不用 Skill」同样重要——触发条件写清了，边界才算完整。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DSH FIELD NOTE ==================== -->
+  <section class="dsh" id="dsh" aria-labelledby="dsh-title">
+    <div class="container">
+      <div class="dsh-head reveal">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>DeepSeek Harness · Field Note</p>
+          <h2 id="dsh-title">放到哪里，<br>它才会被看见？</h2>
+        </div>
+        <p class="dsh-lead">在 DeepSeek Harness 里，本地文件 Skill 走的是「目录扫描 → 摘要进入会话 │ 命中后加载正文」。放对位置、写对 frontmatter，它就有机会出现在下一次会话的技能清单里。</p>
+      </div>
+
+      <div class="dsh-grid">
+        <article class="dsh-card reveal">
+          <span class="tag">项目级 · 跟着仓库走</span>
+          <h3>放在项目里</h3>
+          <code class="path">&lt;project&gt;/.dsh/skills/&lt;name&gt;/SKILL.md</code>
+          <code class="path">&lt;project&gt;/.agents/skills/&lt;name&gt;/SKILL.md</code>
+          <p style="margin-top:14px">项目根是最近的 <code>.git</code> 祖先目录；<code>.dsh/skills</code> 的优先级高于 <code>.agents/skills</code>。</p>
+        </article>
+
+        <article class="dsh-card reveal">
+          <span class="tag">用户级 · 跨项目复用</span>
+          <h3>放在用户目录</h3>
+          <code class="path">~/.dsh/skills/&lt;name&gt;/SKILL.md</code>
+          <code class="path">~/.agents/skills/&lt;name&gt;/SKILL.md</code>
+          <p style="margin-top:14px">也可以把目录换成 <code>&lt;name&gt;.md</code> 平铺文件；不过有脚本和资料时，用目录包更清楚。</p>
+        </article>
+
+        <article class="dsh-card reveal">
+          <span class="tag">规则 · Frontmatter</span>
+          <h3>写对入口</h3>
+          <ul>
+            <li><code>name</code> 必填，使用 kebab-case；<code>description</code> 必填，写清何时使用。</li>
+            <li>可选：<code>whenToUse</code>、<code>metadata</code>、<code>disable-model-invocation</code>、<code>user-invocable</code>。</li>
+            <li>只扫描根目录下一层：<code>&lt;name&gt;/SKILL.md</code> 或 <code>&lt;name&gt;.md</code>，更深层嵌套不会被发现。</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="dsh-source">依据 DeepSeek Harness 0.3.0-rc.4 的 @deepseek-ai/dsh-skill-filesystem 说明整理 · 本地文件发现需要启用该 provider，自定义根目录与优先级以实际配置为准。</p>
+    </div>
+  </section>
+
+  <!-- ==================== 07 · PITFALLS ==================== -->
+  <section class="section pitfalls" id="pitfalls">
+    <div class="container">
+      <header class="section-head reveal">
+        <div class="section-index">
+          <span class="idx-no">07</span>
+          <span class="idx-label">Release Checklist</span>
+        </div>
+        <div>
+          <h2 class="title">发布前，<br>先过这 6 道关。</h2>
+          <p class="section-intro">点一下，把已经做到的勾上。它不是考试，只是提醒你：一个敢交给 AI 反复使用的 Skill，应该经得起这些追问。</p>
+        </div>
+      </header>
+
+      <div class="pit-panel reveal" id="pitPanel">
+        <div class="pit-top"><span>Pre-flight Checklist</span><strong id="pitCount">0 / 6</strong></div>
+        <div class="pit-progress" aria-hidden="true"><span id="pitBar"></span></div>
+        <div class="pit-list">
+          <label class="pit-item">
+            <input type="checkbox">
+            <span class="pit-box" aria-hidden="true"></span>
+            <span class="pit-copy"><strong>描述写得太抽象</strong><small>把「什么时候用」也写进 description，使用真实用户会说的词；别只写「一个很有用的技能」。</small></span>
+            <span class="pit-code" aria-hidden="true">01</span>
+          </label>
+          <label class="pit-item">
+            <input type="checkbox">
+            <span class="pit-box" aria-hidden="true"></span>
+            <span class="pit-copy"><strong>把所有资料塞进正文</strong><small>SKILL.md 只留决策与流程；术语表、长手册、模板放 references/，并写明何时读取。</small></span>
+            <span class="pit-code" aria-hidden="true">02</span>
+          </label>
+          <label class="pit-item">
+            <input type="checkbox">
+            <span class="pit-box" aria-hidden="true"></span>
+            <span class="pit-copy"><strong>只写顺利路径</strong><small>补上信息缺失、工具报错、结果矛盾时的动作和停止条件。</small></span>
+            <span class="pit-code" aria-hidden="true">03</span>
+          </label>
+          <label class="pit-item">
+            <input type="checkbox">
+            <span class="pit-box" aria-hidden="true"></span>
+            <span class="pit-copy"><strong>把密钥或私人路径当示例</strong><small>不写凭证；用环境变量、凭证服务，给脚本最小权限。</small></span>
+            <span class="pit-code" aria-hidden="true">04</span>
+          </label>
+          <label class="pit-item">
+            <input type="checkbox">
+            <span class="pit-box" aria-hidden="true"></span>
+            <span class="pit-copy"><strong>Skill 目录嵌套太深</strong><small>DSH 本地文件只发现根目录下一层：&lt;root&gt;/&lt;name&gt;/SKILL.md；目录本身要直接放在 skills/ 里。</small></span>
+            <span class="pit-code" aria-hidden="true">05</span>
+          </label>
+          <label class="pit-item">
+            <input type="checkbox">
+            <span class="pit-box" aria-hidden="true"></span>
+            <span class="pit-copy"><strong>只测一次就发布</strong><small>固定一组回归用例：典型输入、信息不全、无关或异常请求；每次修改后都跑。</small></span>
+            <span class="pit-code" aria-hidden="true">06</span>
+          </label>
+        </div>
+        <p class="pit-foot" id="pitFoot">全部勾选后，再拿一个真实任务跑一遍。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <p class="footer-kicker">End of Field Manual</p>
+        <h2>下一次重复发生时，<br>就是该写成 <em>Skill</em> 的时候。</h2>
+      </div>
+      <a class="to-top" href="#top">回到顶部 <span aria-hidden="true">↑</span></a>
+    </div>
+    <div class="footer-meta">
+      <span>SKILL FIELD MANUAL · v1.0</span>
+      <span>单文件 · 无外部依赖 · 可离线打开</span>
+      <span>内容参考 DeepSeek Harness 0.3.0-rc.4 的 Skill 文档</span>
+    </div>
+  </div>
+</footer>
+
+<a class="back-top" id="backTop" href="#top" aria-label="回到顶部">↑</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  /* ------------------------------------------------------------------
+     Reading progress · navigation state · back to top
+  ------------------------------------------------------------------ */
+  const progressBar = $('#progressBar');
+  const backTop = $('#backTop');
+  const navLinks = $$('.main-nav a');
+  const navSections = navLinks.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+
+  function updateScrollUI() {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+    if (progressBar) progressBar.style.width = (ratio * 100).toFixed(2) + '%';
+    if (backTop) backTop.classList.toggle('is-visible', doc.scrollTop > 760);
+
+    let current = null;
+    const probe = doc.scrollTop + 150;
+    navSections.forEach(section => {
+      if (section.offsetTop <= probe) current = section;
+    });
+    navLinks.forEach(link => {
+      if (current && link.getAttribute('href') === '#' + current.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    window.requestAnimationFrame(() => {
+      updateScrollUI();
+      scrollTicking = false;
+    });
+  }, { passive: true });
+  window.addEventListener('resize', updateScrollUI);
+  updateScrollUI();
+
+  /* ------------------------------------------------------------------
+     Mobile navigation
+  ------------------------------------------------------------------ */
+  const menuBtn = $('#menuBtn');
+  const mobileNav = $('#mobileNav');
+
+  function setMenu(open) {
+    if (!menuBtn || !mobileNav) return;
+    mobileNav.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? '关闭章节菜单' : '章节菜单');
+  }
+
+  if (menuBtn && mobileNav) {
+    menuBtn.addEventListener('click', () => setMenu(mobileNav.hidden));
+    mobileNav.addEventListener('click', event => {
+      if (event.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !mobileNav.hidden) {
+        setMenu(false);
+        menuBtn.focus();
+      }
+    });
+    document.addEventListener('click', event => {
+      if (!mobileNav.hidden && !mobileNav.contains(event.target) && !menuBtn.contains(event.target)) setMenu(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 980 && !mobileNav.hidden) setMenu(false);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Scroll reveal
+  ------------------------------------------------------------------ */
+  const revealEls = $$('.reveal');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.04 });
+    revealEls.forEach(el => revealObserver.observe(el));
+    window.requestAnimationFrame(() => {
+      revealEls.forEach(el => {
+        const box = el.getBoundingClientRect();
+        if (box.top < window.innerHeight * 0.96 && box.bottom > 0) el.classList.add('is-visible');
+      });
+    });
+  } else {
+    revealEls.forEach(el => el.classList.add('is-visible'));
+  }
+
+  /* ------------------------------------------------------------------
+     Accessible tab sets
+  ------------------------------------------------------------------ */
+  function initTabs(root, onChange) {
+    if (!root) return;
+    const tabs = $$('[role="tab"]', root);
+    if (!tabs.length) return;
+    const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+
+    function select(tab, shouldFocus) {
+      tabs.forEach(item => {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach((panel, index) => {
+        if (panel) panel.hidden = tabs[index] !== tab;
+      });
+      if (shouldFocus) tab.focus();
+      if (typeof onChange === 'function') onChange(tab);
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab, false));
+      tab.addEventListener('keydown', event => {
+        let nextIndex = null;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = tabs.length - 1;
+        if (nextIndex !== null) {
+          event.preventDefault();
+          select(tabs[nextIndex], true);
+        }
+      });
+    });
+
+    select(tabs.find(tab => tab.getAttribute('aria-selected') === 'true') || tabs[0], false);
+  }
+
+  /* ------------------------------------------------------------------
+     Markdown syntax highlighting for the code samples
+  ------------------------------------------------------------------ */
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[char]));
+  }
+
+  function styleInlineCode(escaped) {
+    return escaped.replace(/`([^`]+)`/g, '<span class="tok-inline">`$1`</span>');
+  }
+
+  function highlightMarkdown(source) {
+    const lines = String(source).replace(/\r\n?/g, '\n').split('\n');
+    let inFrontmatter = false;
+    return lines.map(line => {
+      if (line.trim() === '---') {
+        inFrontmatter = !inFrontmatter;
+        return '<span class="tok-rule">---</span>';
+      }
+      if (inFrontmatter) {
+        const pair = line.match(/^([A-Za-z0-9_-]+)(:)(.*)$/);
+        if (pair) {
+          return '<span class="tok-key">' + escapeHTML(pair[1]) + '</span><span class="tok-rule">:</span><span class="tok-val">' + escapeHTML(pair[3]) + '</span>';
+        }
+      }
+      const heading = line.match(/^(#{1,6})(\s.*)$/);
+      if (heading) return '<span class="tok-head">' + escapeHTML(heading[1] + heading[2]) + '</span>';
+      const numbered = line.match(/^(\s*)(\d+\.)(\s.*)$/);
+      if (numbered) return escapeHTML(numbered[1]) + '<span class="tok-num">' + escapeHTML(numbered[2]) + '</span>' + styleInlineCode(escapeHTML(numbered[3]));
+      const task = line.match(/^(\s*-\s\[[ xX]\])(.*)$/);
+      if (task) return '<span class="tok-check">' + escapeHTML(task[1]) + '</span>' + styleInlineCode(escapeHTML(task[2]));
+      const bullet = line.match(/^(\s*-\s)(.*)$/);
+      if (bullet) return escapeHTML(bullet[1]).replace('-', '<span class="tok-punc">-</span>') + styleInlineCode(escapeHTML(bullet[2]));
+      return styleInlineCode(escapeHTML(line));
+    }).join('\n');
+  }
+
+  const mdExample = $('#mdExample');
+  if (mdExample) mdExample.innerHTML = highlightMarkdown(mdExample.textContent);
+
+  /* ------------------------------------------------------------------
+     Code sample tabs
+  ------------------------------------------------------------------ */
+  const codeFilename = $('#codeFilename');
+  const copyCode = $('#copyCode');
+  initTabs($('#codeLab'), tab => {
+    if (codeFilename && tab.dataset.file) codeFilename.textContent = tab.dataset.file;
+    if (copyCode) copyCode.dataset.copyTarget = tab.getAttribute('aria-controls');
+  });
+
+  /* ------------------------------------------------------------------
+     Prompt lab tabs
+  ------------------------------------------------------------------ */
+  const promptFilename = $('#promptFilename');
+  const copyPrompt = $('#copyPrompt');
+  initTabs($('#promptLab'), tab => {
+    if (promptFilename && tab.dataset.file) promptFilename.textContent = tab.dataset.file;
+    if (copyPrompt) copyPrompt.dataset.copyTarget = tab.getAttribute('aria-controls');
+  });
+
+  /* ------------------------------------------------------------------
+     Layer tabs
+  ------------------------------------------------------------------ */
+  initTabs($('#layerExplorer'));
+
+  /* ------------------------------------------------------------------
+     Toast + clipboard
+  ------------------------------------------------------------------ */
+  const toast = $('#toast');
+  let toastTimer = 0;
+
+  function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toast.classList.remove('is-show'), 2300);
+  }
+
+  function fallbackCopy(text) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (error) { ok = false; }
+    textarea.remove();
+    return ok;
+  }
+
+  async function copyTextToClipboard(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (error) {
+      // The file protocol and embedded previews may deny the async clipboard.
+    }
+    return fallbackCopy(text);
+  }
+
+  function flashCopyLabel(button) {
+    const label = button.querySelector('.copy-label');
+    if (!label) return;
+    if (!button.dataset.label) button.dataset.label = label.textContent;
+    label.textContent = '已复制 ✓';
+    button.classList.add('is-copied');
+    window.clearTimeout(button._copyTimer);
+    button._copyTimer = window.setTimeout(() => {
+      label.textContent = button.dataset.label;
+      button.classList.remove('is-copied');
+    }, 1800);
+  }
+
+  async function copyWithFeedback(button, text) {
+    if (!text) return;
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      flashCopyLabel(button);
+      showToast('已复制到剪贴板');
+    } else {
+      showToast('复制失败，请手动选择文本复制');
+    }
+  }
+
+  $$('[data-copy-target]').forEach(button => {
+    button.addEventListener('click', () => {
+      const target = document.getElementById(button.dataset.copyTarget);
+      if (target) copyWithFeedback(button, target.textContent);
+    });
+  });
+
+  /* ------------------------------------------------------------------
+     Skill builder
+  ------------------------------------------------------------------ */
+  const SCENARIOS = {
+    'weekly-report': {
+      name: 'weekly-report',
+      title: '周报整理',
+      description: '把零散的工作记录整理成结构清晰、结果导向的周报。当用户要求写周报、总结本周工作或整理项目进展时使用。',
+      mission: '把零散记录压缩成读者能快速扫读、能据此决策的周报。',
+      boundary: [
+        '适用于周报、双周报或项目进展汇总；不用于绩效评价或人事结论。',
+        '只根据用户提供的记录写事实；不替用户编造成果或数据。'
+      ],
+      before: [
+        '确认时间范围、读者，以及本周最重要的一项结果。',
+        '找出能支持每条结论的数字、链接或原始记录。'
+      ],
+      workflow: [
+        '通读全部输入，标出已完成事项、证据、阻塞和下周计划。',
+        '把每条进展改写成「结果 → 证据 → 影响」，合并重复项。',
+        '区分事实、推测与计划；没有出处的内容标为「待确认」。',
+        '按「本周结果 / 风险与阻塞 / 下周重点」组织输出。'
+      ],
+      output: [
+        '开头用一句不超过 40 字的总结，回答「这周最重要的进展是什么」。',
+        '每条进展不超过 30 字，优先写结果，并附上数据或来源。',
+        '风险写明影响与所需支持；下周重点不超过 3 项。'
+      ],
+      checks: [
+        '每个数字都能在输入中找到出处',
+        '计划没有写成已完成',
+        '风险都写明了影响或需要谁支持',
+        '已删除重复项和没有信息量的形容词'
+      ],
+      failure: [
+        '时间范围或读者缺失时，先问清这两项再动笔。',
+        '某个数字没有出处时，保留「待确认：缺少的数据」，不要猜测。',
+        '输入与工作无关时，说明无法整理成周报以及缺少什么信息。'
+      ],
+      example: {
+        input: '修复登录页跳转问题，周五上线；转化率从 12% 提升到 18%。',
+        good: '- 【结果】修复登录页跳转问题并上线，转化率由 12% 提升至 18%（来源：埋点看板）。',
+        bad: '- 优化了登录体验，效果显著。'
+      },
+      script: [
+        '汇总多个来源的数字时，运行 `scripts/check_numbers.py`；脚本只读输入，不修改原文件。',
+        '脚本报错或数字对不上时，停止汇总并报告差异，不要绕过校验。'
+      ],
+      refs: [
+        '术语与统计口径：`references/glossary.md`',
+        '格式范本：`references/example.md`',
+        '仅在解释口径或对齐格式时读取对应文件，不要一次加载全部资料。'
+      ]
+    },
+    'code-review': {
+      name: 'code-review',
+      title: '代码审查',
+      description: '按团队规范审查代码变更，优先发现正确性、安全性和行为回归风险。当用户要求审查代码、review PR、检查 diff 或做合并前把关时使用。',
+      mission: '用最小的噪声找出最可能造成后果的问题，并给出可执行的修复方向。',
+      boundary: [
+        '只审查用户指定范围内的变更；不顺手重构无关代码，不直接提交修改。',
+        '以可复现的证据为准，不把个人风格偏好当成阻断问题。'
+      ],
+      before: [
+        '阅读仓库说明、相关测试与变更摘要，确认审查的基线和范围。',
+        '检查现有测试是否覆盖本次修改的关键路径。'
+      ],
+      workflow: [
+        '逐文件阅读 diff 与必要上下文，标出可能触发问题的输入路径。',
+        '按严重度排序：正确性与安全风险 > 行为回归 > 可维护性 > 风格。',
+        '每条问题都给出位置、触发条件、影响与最小修复建议。',
+        '能用测试或命令验证的假设先验证；无法验证的标为「待验证」。'
+      ],
+      output: [
+        '先给一句结论：可以合并 / 修复后合并 / 不建议合并。',
+        '每条问题使用 `[阻断]`、`[建议]` 或 `[疑问]` 标签，附 `文件:行号`、触发条件、影响和修复建议。',
+        '没有发现问题时直说，并说明已检查的方面与未覆盖范围。'
+      ],
+      checks: [
+        '每个问题都有文件与行号，能对应到实际 diff',
+        '没有把个人偏好写成阻断项',
+        '没有把未经验证的猜测写成事实',
+        '合并结论与问题严重度一致，并说明未覆盖范围'
+      ],
+      failure: [
+        'diff 或上下文缺失时，指出缺少哪个文件及原因，不凭空评论代码。',
+        '测试命令不可用时，说明未运行及影响范围，再给静态审查结论。',
+        '发现疑似密钥或敏感信息时，只指出路径和风险，不复述具体凭证。'
+      ],
+      example: {
+        input: '异步保存函数在 await 之前没有处理写入失败。',
+        good: '[阻断] src/save.ts:57 —— 写入失败会被吞掉，调用方误以为保存成功；建议捕获并返回明确的错误结果。',
+        bad: '这个函数写得不太好，建议重构一下。'
+      },
+      script: [
+        '优先运行仓库说明中已有的测试或 lint 命令；不要执行来源不明的脚本。',
+        '记录实际执行的命令和结果，命令失败时先查明原因，不修改测试来让结果通过。'
+      ],
+      refs: [
+        '团队代码规范：`references/style-guide.md`',
+        '严重度定义：`references/severity.md`',
+        '仅在判断规则或分级时读取对应文件，不要一次加载全部资料。'
+      ]
+    },
+    'meeting-notes': {
+      name: 'meeting-notes',
+      title: '会议纪要',
+      description: '把会议转录或零散记录整理成可执行、可追踪的纪要。当用户要求整理会议纪要、提取决议、待办或复盘讨论时使用。',
+      mission: '把讨论变成三类清晰的信息：决定了什么、谁要做什么、还有什么没定。',
+      boundary: [
+        '只整理给定会议中的信息；不替参会人做决定，不把讨论中的想法写成已决议事项。',
+        '逐条对应原始材料；听不清、缺失或存在冲突的内容必须标注。'
+      ],
+      before: [
+        '确认会议主题、日期、参会人和纪要读者。',
+        '找出已经达成一致的结论、负责人、截止时间，以及仍开放的问题。'
+      ],
+      workflow: [
+        '通读转录或笔记，区分决议、待确认事项和背景讨论。',
+        '为每个待办提取负责人、下一步动作和截止时间；缺失项写「待确认」。',
+        '合并重复发言，把长讨论压缩成「问题 → 决定 → 依据」。',
+        '生成纪要，并在结尾列出仍需回答的问题。'
+      ],
+      output: [
+        '开头三行写：会议主题、日期、关键结论（最多 3 条）。',
+        '「决议」与「待办」分开；待办使用「负责人｜动作｜截止时间」。',
+        '有争议的内容保留不同意见；没有结论的议题列入「开放问题」。'
+      ],
+      checks: [
+        '每条决议都有发言或笔记作为依据',
+        '每个待办都有唯一负责人和明确的下一步动作',
+        '讨论中的想法没有写成已决议事项',
+        '所有缺失的日期或负责人都标了「待确认」'
+      ],
+      failure: [
+        '转录不完整或无法识别说话人时，明确指出缺失片段，不猜测发言人。',
+        '会议没有形成决议时，如实写「本次未形成决议」并列出讨论要点。',
+        '日期或负责人不明确时写「待确认」，不要自行补全。'
+      ],
+      example: {
+        input: '小王说下周三前把上线清单发群里，大家同意先灰度 10%。',
+        good: '- 决议：先灰度 10%。\n- 待办：小王｜上线清单发群｜下周三前。',
+        bad: '- 计划灰度发布，后续再看。'
+      },
+      script: [
+        '如果输入是字幕或时间轴文件，先运行 `scripts/clean_transcript.py` 去掉时间码和重复语气词。',
+        '清洗后核对说话人和段落是否完整；脚本失败时保留原始输入并报告错误。'
+      ],
+      refs: [
+        '术语表：`references/glossary.md`',
+        '纪要模板：`references/minutes-template.md`',
+        '仅在需要统一术语或套用模板时读取对应文件，不要一次加载全部资料。'
+      ]
+    },
+    'data-analysis': {
+      name: 'data-analysis',
+      title: '数据分析',
+      description: '从表格或数据文件中提炼可复核的结论。当用户要求分析数据、寻找趋势、做对比或解读指标时使用。',
+      mission: '把「看到了什么」说清楚，也把「不能说明什么」一起交代清楚。',
+      boundary: [
+        '只基于可读取的数据下结论；数据不足时明确说不能回答什么。',
+        '没有研究设计支持时，不把相关性写成因果关系。'
+      ],
+      before: [
+        '明确业务问题、关键指标与统计口径。',
+        '检查数据范围、字段含义、缺失值、重复行与异常值。'
+      ],
+      workflow: [
+        '先描述数据：行数、字段、时间范围、缺失和异常。',
+        '围绕问题选择最少且足够的指标，用脚本完成计算与汇总。',
+        '每条结论都附证据（数值或图表）、统计口径和局限。',
+        '区分观察、推断与尚未验证的假设。'
+      ],
+      output: [
+        '先给不超过 3 条结论，每条按「结论 — 证据 — 口径 — 局限」列出。',
+        '关键数值附单位、时间范围和样本量。',
+        '最后给出可复核的计算路径和不超过 3 条下一步建议。'
+      ],
+      checks: [
+        '每个数字都能用原始数据或脚本结果复算',
+        '结论没有超出数据能够支持的范围',
+        '说明了缺失、异常值或样本偏差带来的限制',
+        '相关关系没有被写成因果关系'
+      ],
+      failure: [
+        '缺少字段或数据无法读取时，先报告缺少什么，不编造结果。',
+        '样本量过小或缺失严重时，明确降低结论置信度并说明原因。',
+        '现有数据无法回答问题时，直说「现有数据不能回答」，并列出需要的指标。'
+      ],
+      example: {
+        input: '两周内激活率从 20% 升到 25%，样本 1,240 人。',
+        good: '激活率上升 5 个百分点（20% → 25%；events.csv；n=1,240；观察性数据，不能直接归因于新引导流程）。',
+        bad: '新引导流程让激活率提升了 25%。'
+      },
+      script: [
+        '用 `scripts/analyze.py` 计算汇总指标和分组结果，不让模型心算；脚本只读源数据。',
+        '先输出行数、字段和缺失值摘要；异常时停止并报告，不自行补数。'
+      ],
+      refs: [
+        '指标定义：`references/metrics.md`',
+        '报告模板：`references/report-template.md`',
+        '仅在核对指标口径或套用模板时读取对应文件，不要一次加载全部资料。'
+      ]
+    }
+  };
+
+  function buildSkillMarkdown(scenario, extras) {
+    const lines = [];
+    lines.push('---', 'name: ' + scenario.name, 'description: ' + scenario.description, '---', '');
+    lines.push('# ' + scenario.title, '', scenario.mission, '');
+
+    lines.push('## 适用边界', '');
+    scenario.boundary.forEach(item => lines.push('- ' + item));
+
+    lines.push('', '## 开始前', '');
+    scenario.before.forEach(item => lines.push('- ' + item));
+
+    lines.push('', '## 工作流', '');
+    scenario.workflow.forEach((item, index) => lines.push((index + 1) + '. ' + item));
+
+    lines.push('', '## 输出规范', '');
+    scenario.output.forEach(item => lines.push('- ' + item));
+
+    if (extras.has('examples')) {
+      lines.push('', '## 示例对照', '', '输入：' + scenario.example.input, '', '应这样做：', scenario.example.good, '', '不要这样：', scenario.example.bad);
+    }
+    if (extras.has('failure')) {
+      lines.push('', '## 信息不足与异常', '');
+      scenario.failure.forEach(item => lines.push('- ' + item));
+    }
+    if (extras.has('script')) {
+      lines.push('', '## 工具与脚本', '');
+      scenario.script.forEach(item => lines.push('- ' + item));
+    }
+    if (extras.has('refs')) {
+      lines.push('', '## 参考资料', '', '按需读取，不要一次加载全部资料：');
+      scenario.refs.forEach(item => lines.push('- ' + item));
+    }
+    if (extras.has('checks')) {
+      lines.push('', '## 交付前自检', '');
+      scenario.checks.forEach(item => lines.push('- [ ] ' + item));
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  const scenarioInputs = $$('input[name="scenario"]');
+  const extraInputs = $$('input[data-extra]');
+  const previewCode = $('#skillPreview');
+  const previewFile = $('#previewFile');
+  const previewSavePath = $('#previewSavePath');
+  const previewLines = $('#previewLines');
+  const previewChars = $('#previewChars');
+  const copySkill = $('#copySkill');
+  const downloadSkill = $('#downloadSkill');
+  let builderMarkdown = '';
+  let builderSlug = 'weekly-report';
+
+  function renderBuilder() {
+    const selected = scenarioInputs.find(input => input.checked);
+    const scenario = SCENARIOS[selected ? selected.value : 'weekly-report'] || SCENARIOS['weekly-report'];
+    const extras = new Set(extraInputs.filter(input => input.checked).map(input => input.dataset.extra));
+    const markdown = buildSkillMarkdown(scenario, extras);
+
+    builderMarkdown = markdown;
+    builderSlug = scenario.name;
+    if (previewCode) previewCode.innerHTML = highlightMarkdown(markdown);
+    if (previewFile) previewFile.textContent = scenario.name + '/SKILL.md';
+    if (previewSavePath) previewSavePath.textContent = scenario.name + '/SKILL.md';
+    if (previewLines) previewLines.textContent = String(markdown.replace(/\n+$/, '').split('\n').length);
+    if (previewChars) previewChars.textContent = String(markdown.length);
+  }
+
+  scenarioInputs.forEach(input => input.addEventListener('change', renderBuilder));
+  extraInputs.forEach(input => input.addEventListener('change', renderBuilder));
+  renderBuilder();
+
+  if (copySkill) {
+    copySkill.addEventListener('click', () => copyWithFeedback(copySkill, builderMarkdown));
+  }
+
+  if (downloadSkill) {
+    downloadSkill.addEventListener('click', () => {
+      if (!builderMarkdown) return;
+      const blob = new Blob([builderMarkdown], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = builderSlug + '-SKILL.md';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('SKILL.md 已开始下载');
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Release checklist
+  ------------------------------------------------------------------ */
+  const pitInputs = $$('.pit-item input[type="checkbox"]');
+  const pitPanel = $('#pitPanel');
+  const pitCount = $('#pitCount');
+  const pitBar = $('#pitBar');
+  const pitFoot = $('#pitFoot');
+
+  function updatePitfalls() {
+    let done = 0;
+    pitInputs.forEach(input => {
+      const item = input.closest('.pit-item');
+      if (item) item.classList.toggle('is-done', input.checked);
+      if (input.checked) done += 1;
+    });
+    if (pitCount) pitCount.textContent = done + ' / ' + pitInputs.length;
+    if (pitBar) pitBar.style.width = (pitInputs.length ? (done / pitInputs.length) * 100 : 0) + '%';
+    const complete = pitInputs.length > 0 && done === pitInputs.length;
+    if (pitPanel) pitPanel.classList.toggle('is-complete', complete);
+    if (pitFoot) pitFoot.textContent = complete ? '全部通过：拿一个真实任务，跑最后一轮验收。' : '全部勾选后，再拿一个真实任务跑一遍。';
+  }
+
+  pitInputs.forEach(input => input.addEventListener('change', updatePitfalls));
+  updatePitfalls();
+
+})();
+</script>
+</body>
+</html>

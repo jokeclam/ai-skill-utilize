@@ -1,0 +1,13 @@
+# 渲染与下载的中间产物
+frames/
+preview/
+render_logs/
+.npmcache/
+.pipcache/
+.tmp*/
+__pycache__/
+pydeps/
+tools/node_modules/
+audio/
+narration.wav
+video_silent.mp4
